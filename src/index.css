@@ -1,8 +1,77 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
+:root {
+  color-scheme: light;
+  --ink: #172033;
+  --muted: #40516a;
+  --link: #174ab6;
+  --focus: #194cc1;
+  --surface: #ffffffe6;
+  --soft: #f1f5f9;
+  --wash: #ffffff85;
+  --dialog: #f8fafcf7;
+  --selected-bg: #eff5ffed;
+  --line: #cbd5e1;
+  --chart-blue: #2563eb;
+  --comparison: #64748b;
+  --projection: #087c76;
+  --grid-line: #64748b35;
+  --positive: #146634;
+  --positive-bg: #eaf8ef;
+  --warning: #854609;
+  --warning-bg: #fff7e7;
+  --danger: #ac2020;
+  --danger-bg: #fff0f0;
+  --app-backdrop:
+    radial-gradient(ellipse 80% 115% at 110% -24%, #f8fafc 15%, #ffffff52 57%, #ffffff9c 58%, transparent 59%),
+    radial-gradient(ellipse 108% 92% at 14% -25%, #ffffff99 37%, #ffffff21 66%, #ffffff78 67%, transparent 68%),
+    radial-gradient(ellipse 92% 76% at 87% 110%, #e2e8f0 24%, #ffffff38 75%, #ffffff87 76%, transparent 77%),
+    linear-gradient(138deg, #94a3b8 0%, #e2e8f0 24%, #2563eb80 50%, #cbd5e1 68%, #64748b 100%),
+    #e2e8f0;
+  --glass: linear-gradient(120deg, #ffffffb0, #ffffff73);
+  --glass-edge: 1px solid #ffffffa6;
+  --glass-shadow: inset 0 1px 1px #ffffffb3, 0 7px 20px #0f172a10;
+  --glass-filter: blur(14px) saturate(120%);
+  --panel-space: clamp(14px, 1.45vw, 24px);
+  --panel-gap: clamp(12px, 1.2vw, 20px);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f1f5ff;
+  --muted: #bfcee4;
+  --link: #9dc5ff;
+  --focus: #a7d3ff;
+  --surface: #15253e;
+  --soft: #233855;
+  --wash: #0c1b32a6;
+  --dialog: #14233afa;
+  --selected-bg: #21457a;
+  --line: #93b8ef45;
+  --chart-blue: #78b4ff;
+  --comparison: #b4c5e0;
+  --projection: #5eead4;
+  --grid-line: #adc8ee38;
+  --positive: #86efac;
+  --positive-bg: #113d37;
+  --warning: #ffd68a;
+  --warning-bg: #483317;
+  --danger: #ffa9ae;
+  --danger-bg: #481e2a;
+  --app-backdrop:
+    radial-gradient(ellipse 80% 115% at 110% -24%, #3872d455 15%, transparent 57%, #85b4ff33 58%, transparent 59%),
+    radial-gradient(ellipse 108% 92% at 14% -25%, #6e98df38 37%, transparent 66%, #98c5ff22 67%, transparent 68%),
+    radial-gradient(ellipse 92% 76% at 87% 110%, #08162a 24%, transparent 75%, #b2d4ff26 76%, transparent 77%),
+    linear-gradient(138deg, #0b1427, #18365f 42%, #153e85 52%, #102440 71%, #0a1325);
+  --glass: linear-gradient(122deg, #192c49c9, #0e1b31a8);
+  --glass-edge: 1px solid #aed3ff35;
+  --glass-shadow: inset 0 1px 1px #c9e3ff15, 0 8px 22px #02081735;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  /* overflow-y: hidden; */
   height: 100vh;
 }
 
@@ -22,9 +91,103 @@ body {
 .catalog-filters label { display: grid; gap: 6px; font-size: 13px; }
 .catalog-filters input, .catalog-filters select, .pagination-controls button {
   padding: 8px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: white;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--ink);
 }
 .pagination-controls button:disabled { opacity: .45; cursor: not-allowed; }
+
+:where(.layout, .login-page) :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"] {
+    --glass: var(--soft);
+    --glass-filter: none;
+  }
+}
+
+.theme-toggle, .nav-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+.theme-toggle:hover, .nav-toggle:hover { background: var(--soft); }
+.login-header .theme-toggle { float: right; }
+:root[data-theme="dark"] :is(input, select, textarea) { color-scheme: dark; }
+:root[data-theme="dark"] input::placeholder { color: var(--muted); }
+:root[data-theme="dark"] .app-bar { box-shadow: var(--glass-shadow); }
+:root[data-theme="dark"] .sidebar-brand svg { color: var(--link); }
+:root[data-theme="dark"] :is(.dashboard-periods, .analytics-periods, .forecasting-horizons) .is-selected,
+:root[data-theme="dark"] .reports-option.is-selected,
+:root[data-theme="dark"] :is(.reg-btn, .settings-save, .product-cashier-link, .dashboard-forecast-link) {
+  background: #2159d5;
+  color: white;
+  border-color: #88b8ff88;
+}
+:root[data-theme="dark"] :is(.reg-btn, .settings-save, .product-cashier-link, .dashboard-forecast-link):hover {
+  background: #2563eb;
+}
+:root[data-theme="dark"] .forecast-horizon-card.is-selected { border-color: var(--link); }
+:root[data-theme="dark"] .cashier-receipt { color: var(--ink); }
+@media print {
+  :root[data-theme="dark"] .cashier-receipt { color: black; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skeleton {
+  display: block;
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.skeleton-value {
+  display: inline-block;
+  width: 5em;
+  max-width: 100%;
+  height: .9em;
+  vertical-align: middle;
+}
+.skeleton-rows {
+  height: 112px;
+  background: repeating-linear-gradient(to bottom, currentColor 0 14px, transparent 14px 32px);
+  opacity: .16;
+}
+.skeleton-chart {
+  min-height: 175px;
+  background: repeating-linear-gradient(to bottom, currentColor 0 3px, transparent 3px 42px);
+  opacity: .16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: loading-pulse 1.2s ease-in-out infinite alternate; }
+  :where(.layout, .login-page) :is(button, a) {
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  :where(.layout, .login-page) button:active:not(:disabled) { transform: translateY(1px); }
+}
+@keyframes loading-pulse {
+  to { opacity: .06; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.layout, .login-page) *, :is(.layout, .login-page) *::before, :is(.layout, .login-page) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

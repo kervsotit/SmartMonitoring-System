@@ -8,6 +8,14 @@ import { getAuthToken, setAuthSession } from "../services/auth.js";
 import { getCurrentUser } from "../services/api.js";
 import { jsonResponse, loginData } from "../test/authFixtures.js";
 
+// Keep the router, auth guard and layout real while isolating auth requests
+// from the unrelated data requests made by protected pages.
+vi.mock("./Dashboard.jsx", () => ({ default: () => null }));
+vi.mock("./Sales.jsx", () => ({ default: () => null }));
+vi.mock("./Forecasting.jsx", () => ({ default: () => null }));
+vi.mock("./Analytics.jsx", () => ({ default: () => null }));
+vi.mock("./Reports.jsx", () => ({ default: () => null }));
+
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn());
 });
@@ -23,7 +31,7 @@ function renderApp(entry = "/") {
 }
 
 async function fillLogin(user) {
-  await user.type(screen.getByLabelText("Email"), "owner@example.com");
+  await user.type(await screen.findByLabelText("Email"), "owner@example.com");
   await user.type(screen.getByLabelText("Password"), "test-only-password");
 }
 
@@ -31,7 +39,9 @@ it.each([
   "/admin",
   "/admin/sales",
   "/admin/products",
+  "/admin/cashier",
   "/admin/analytics",
+  "/admin/forecasting",
   "/admin/reports",
   "/admin/settings",
   "/admin/transaction",
@@ -54,7 +64,7 @@ it.each([
 it("validates empty and malformed inputs without calling the backend", async () => {
   const user = userEvent.setup();
   renderApp();
-  await user.click(screen.getByRole("button", { name: "Sign in" }));
+  await user.click(await screen.findByRole("button", { name: "Sign in" }));
   expect(screen.getByText("Enter your email address.")).toBeVisible();
   expect(screen.getByText("Enter your password.")).toBeVisible();
   expect(screen.getByLabelText("Email")).toHaveFocus();
@@ -162,7 +172,7 @@ it("logs out through the API and keeps admin routes protected on back navigation
     jsonResponse({ message: "Logged out successfully." }),
   );
   const router = renderApp("/admin");
-  await user.click(screen.getByRole("link", { name: "Sales" }));
+  await user.click(await screen.findByRole("link", { name: "Sales" }));
   await user.click(screen.getByRole("button", { name: "Sign out" }));
   expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
   expect(getAuthToken()).toBeNull();
@@ -177,6 +187,7 @@ it("redirects a rejected session to login and permits reauthentication", async (
   const user = userEvent.setup();
   setAuthSession(loginData());
   const router = renderApp("/admin/reports");
+  await screen.findByRole("button", { name: "Sign out" });
   fetch.mockResolvedValueOnce(
     jsonResponse({ message: "Unauthenticated." }, 401),
   );
@@ -198,13 +209,17 @@ it("redirects a rejected session to login and permits reauthentication", async (
 });
 
 it("redirects an idle session when its advertised expiry is reached", async () => {
-  vi.useFakeTimers();
-  setAuthSession(
-    loginData({ expires_at: new Date(Date.now() + 1000).toISOString() }),
-  );
+  setAuthSession(loginData());
   const router = renderApp("/admin");
-  await act(async () => vi.advanceTimersByTimeAsync(1001));
-  expect(screen.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await screen.findByRole("button", { name: "Sign out" });
+
+  vi.useFakeTimers();
+  await act(async () => {
+    setAuthSession(loginData({ expires_at: new Date(Date.now() + 1000).toISOString() }));
+    await vi.advanceTimersByTimeAsync(1001);
+  });
+  vi.useRealTimers();
+  expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent(/session has expired/i);
   expect(router.state.location.pathname).toBe("/");
 });
@@ -214,7 +229,7 @@ it("shows an honest warning after an offline logout and clears local authenticat
   setAuthSession(loginData());
   fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
   renderApp("/admin");
-  await user.click(screen.getByRole("button", { name: "Sign out" }));
+  await user.click(await screen.findByRole("button", { name: "Sign out" }));
   expect(await screen.findByRole("status")).toHaveTextContent(
     /server could not confirm logout/i,
   );

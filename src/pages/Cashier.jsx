@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿import Skeleton from "../components/ui/Skeleton.jsx";
+import { useEffect, useState } from "react";
 import { createSale, getProducts } from "../services/api.js";
 import Pagination from "../components/ui/Pagination.jsx";
 import "./cashier.css";
@@ -33,12 +34,14 @@ export default function Cashier() {
   const [receipt, setReceipt] = useState(null);
 
   useEffect(() => {
+    const nextQuery = searchInput.trim();
+    if (nextQuery === query) return;
     const timer = setTimeout(() => {
-      setQuery(searchInput.trim());
+      setQuery(nextQuery);
       setPage(1);
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, query]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -235,7 +238,7 @@ export default function Cashier() {
           ))}
         </div>
         {loading ? (
-          <p>Loading products...</p>
+          <p><Skeleton variant="rows">Loading products...</Skeleton></p>
         ) : (
           <div className="cashier-products">
             {products.map((p) => (

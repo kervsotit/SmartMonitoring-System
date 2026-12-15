@@ -1,3 +1,5 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
+import { Banknote, Package, ReceiptText, ShoppingBag } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
@@ -7,6 +9,7 @@ import {
   getProductPerformance,
   getRecentSales,
   getSalesPerformance,
+  getStockAlerts,
 } from "../services/api.js";
 import "./dashboard.css";
 
@@ -34,6 +37,60 @@ const fullDate = (value) =>
         year: "numeric",
       })
     : "—";
+
+export function StockAlerts() {
+  const [alerts, setAlerts] = useState(undefined);
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getStockAlerts(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setAlerts(result);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [revision]);
+
+  if (alerts === null || alerts?.summary.total === 0) return null;
+
+  return (
+    <section className="dashboard-panel stock-alerts" aria-label="Stock alerts">
+      {failed ? (
+        <>
+          <p role="alert">Stock alerts could not be loaded.</p>
+          <button type="button" onClick={() => {
+            setFailed(false);
+            setRevision((value) => value + 1);
+          }}>Retry</button>
+        </>
+      ) : alerts === undefined ? (
+        <span role="status"><Skeleton>Checking stock levels</Skeleton></span>
+      ) : (
+        <>
+          <div>
+            <h2>Stock alerts</h2>
+            <p>{alerts.summary.out_of_stock} out of stock · {alerts.summary.low_stock} low stock</p>
+          </div>
+          <ul>
+            {alerts.data.map((item) => (
+              <li key={item.id}>
+                <span>{item.name}</span>
+                <strong>{item.stock_quantity} left</strong>
+              </li>
+            ))}
+          </ul>
+          <Link to="/admin/products?view=stock&stock=reorder">
+            Review all ({alerts.summary.total}) <span aria-hidden="true">→</span>
+          </Link>
+        </>
+      )}
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -104,9 +161,13 @@ export default function Dashboard() {
     day: "numeric",
     year: "numeric",
   });
+  const periodLabel = periods.find((item) => item.value === period)?.label;
+  const hasForecast = loaded.forecast && !errors.forecast && forecast?.forecasted_sales != null;
+  const showGrowth = hasForecast && forecast.growth_percentage != null;
   const stats = [
     {
       label: "Total sales",
+      Icon: Banknote,
       value: money(summary?.total_sales),
       foot:
         growth == null
@@ -116,29 +177,32 @@ export default function Dashboard() {
     },
     {
       label: "Total orders",
+      Icon: ReceiptText,
       value: Number(summary?.total_orders || 0).toLocaleString("en-PH"),
-      foot: periods.find((item) => item.value === period)?.label,
+      foot: periodLabel,
     },
     {
       label: "Total products",
+      Icon: Package,
       value: Number(summary?.total_products || 0).toLocaleString("en-PH"),
       foot: "Active in catalog",
     },
     {
       label: "Average sales",
+      Icon: ShoppingBag,
       value: money(summary?.average_sales),
       foot: "Per order",
     },
   ];
 
   return (
-    <main className="dashboard-page">
+    <div className="dashboard-page">
       <header className="dashboard-heading">
         <div>
           <h1>Good morning, {user?.name?.split(" ")[0] || "there"}</h1>
-          <p>BrightCorner Market · data through {date}</p>
+          <p>Data through {date}</p>
         </div>
-        <div className="dashboard-periods" aria-label="Select dashboard period">
+        <div className="dashboard-periods" role="group" aria-label="Select dashboard period">
           {periods.map((item) => (
             <button
               key={item.value}
@@ -153,44 +217,77 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <section className="dashboard-stats" aria-label="Sales summary">
-        {stats.map((stat) => (
-          <article className="dashboard-stat" key={stat.label}>
-            <h2>{stat.label}</h2>
-            <strong key={loaded.summary ? stat.value : "loading"}>
-              {loaded.summary
-                ? errors.summary
-                  ? "Unavailable"
-                  : stat.value
-                : "Loading…"}
+      <StockAlerts />
+
+      <div className="dashboard-overview">
+        <section className="dashboard-stats" aria-label="Sales summary">
+          {stats.map((stat) => (
+            <article className="dashboard-stat" key={stat.label}>
+              <h2>{stat.label}<stat.Icon size={17} aria-hidden="true" /></h2>
+              <strong key={loaded.summary ? stat.value : "loading"}>
+                {loaded.summary
+                  ? errors.summary
+                    ? "Unavailable"
+                    : stat.value
+                  : <Skeleton>Loading...</Skeleton>}
+              </strong>
+              <p>
+                <span>{stat.label === "Total sales" ? periodLabel : stat.foot}</span>
+                {stat.label === "Total sales" &&
+                  stat.foot !== "No previous period" && (
+                    <b className={stat.positive ? "positive" : "negative"}>
+                      {stat.foot}
+                    </b>
+                  )}
+              </p>
+            </article>
+          ))}
+        </section>
+        {errors.summary && (
+          <p className="dashboard-error" role="alert">
+            {errors.summary}
+          </p>
+        )}
+        <section className="dashboard-panel dashboard-forecast">
+          <div>
+            <h2>Forecasted sales</h2>
+            <strong>
+              {!loaded.forecast ? <Skeleton>Loading...</Skeleton> : hasForecast ? money(forecast.forecasted_sales) : "Unavailable"}
             </strong>
-            <p>
-              <span>
-                {stat.label === "Total sales"
-                  ? `Last ${period === "7d" ? "7" : period === "90d" ? "90" : "30"} days`
-                  : stat.foot === "Per order"
-                    ? stat.foot
-                    : stat.label === "Average sales"
-                      ? stat.foot
-                      : stat.label === "Total orders"
-                        ? `Last ${period === "7d" ? "7" : period === "90d" ? "90" : "30"} days`
-                        : stat.foot}
-              </span>
-              {stat.label === "Total sales" &&
-                stat.foot !== "No previous period" && (
-                  <b className={stat.positive ? "positive" : "negative"}>
-                    {stat.foot}
-                  </b>
-                )}
+            {showGrowth && (
+              <b
+                className={
+                  Number(forecast.growth_percentage) >= 0
+                    ? "positive"
+                    : "negative"
+                }
+              >
+                {Number(forecast.growth_percentage) >= 0 ? "+" : ""}
+                {Number(forecast.growth_percentage).toFixed(1)}%
+              </b>
+            )}
+            <p className="dashboard-muted">Next 30 days</p>
+          </div>
+          {showGrowth && (
+            <p className="dashboard-forecast-copy">
+              Sales are expected to{" "}
+              {Number(forecast?.growth_percentage || 0) >= 0
+                ? "increase"
+                : "decrease"}{" "}
+              over the next month.
+              {forecast?.accuracy_percentage != null
+                ? ` Forecast accuracy is ${forecast.accuracy_percentage}%.`
+                : ""}
             </p>
-          </article>
-        ))}
-      </section>
-      {errors.summary && (
-        <p className="dashboard-error" role="alert">
-          {errors.summary}
-        </p>
-      )}
+          )}
+          {errors.forecast && (
+            <p className="dashboard-error">{errors.forecast}</p>
+          )}
+          <Link to="/admin/forecasting" className="dashboard-forecast-link">
+            Open forecasting <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </section>
+      </div>
 
       <section className="dashboard-panel dashboard-performance">
         <div className="dashboard-section-title">
@@ -213,111 +310,74 @@ export default function Dashboard() {
         </div>
         {errors.trend ? (
           <p className="dashboard-empty">{errors.trend}</p>
+        ) : loaded.trend && !trend.length ? (
+          <p className="dashboard-empty">No sales for this period.</p>
         ) : loaded.trend ? (
-          <Suspense fallback={<p className="dashboard-empty">Loading chart...</p>}>
+          <Suspense fallback={<p className="dashboard-empty"><Skeleton variant="chart">Loading chart...</Skeleton></p>}>
             <DashboardChart data={trend} />
           </Suspense>
         ) : (
-          <p className="dashboard-empty">Loading sales performance…</p>
+          <p className="dashboard-empty"><Skeleton variant="chart">Loading sales performance…</Skeleton></p>
         )}
       </section>
 
-      <div className="dashboard-middle">
-        <section className="dashboard-product-section">
-          <div className="dashboard-section-title">
-            <h2>Top selling products</h2>
-            <p>{periods.find((item) => item.value === period)?.label}</p>
-          </div>
-          <div className="dashboard-table-wrap">
-            <table className="dashboard-table">
-              <thead>
+      <section className="dashboard-product-section dashboard-panel">
+        <div className="dashboard-section-title">
+          <h2>Top selling products</h2>
+          <p>{periodLabel}</p>
+        </div>
+        <div className="dashboard-table-wrap" tabIndex={0} role="region" aria-label="Top selling products">
+          <table className="dashboard-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Product</th>
+                <th className="numeric">Units</th>
+                <th className="numeric">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {errors.products ? (
                 <tr>
-                  <th>Rank</th>
-                  <th>Product</th>
-                  <th className="numeric">Units</th>
-                  <th className="numeric">Revenue</th>
+                  <td colSpan={4} className="dashboard-empty">
+                    {errors.products}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {errors.products ? (
-                  <tr>
-                    <td colSpan={4} className="dashboard-empty">
-                      {errors.products}
+              ) : !loaded.products ? (
+                <tr>
+                  <td colSpan={4} className="dashboard-empty">
+                    <Skeleton variant="rows">Loading products…</Skeleton>
+                  </td>
+                </tr>
+              ) : products.length ? (
+                products.slice(0, 5).map((item, index) => (
+                  <tr key={item.product_id}>
+                    <td>{index + 1}</td>
+                    <td>{item.product}</td>
+                    <td className="numeric">
+                      {Number(item.units_sold || 0).toLocaleString("en-PH")}
                     </td>
+                    <td className="numeric">{money(item.revenue)}</td>
                   </tr>
-                ) : !loaded.products ? (
-                  <tr>
-                    <td colSpan={4} className="dashboard-empty">
-                      Loading products…
-                    </td>
-                  </tr>
-                ) : products.length ? (
-                  products.slice(0, 5).map((item, index) => (
-                    <tr key={item.product_id}>
-                      <td>{index + 1}</td>
-                      <td>{item.product}</td>
-                      <td className="numeric">
-                        {Number(item.units_sold || 0).toLocaleString("en-PH")}
-                      </td>
-                      <td className="numeric">{money(item.revenue)}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={4} className="dashboard-empty">
-                      No product sales for this period.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-        <section className="dashboard-panel dashboard-forecast">
-          <div>
-            <p className="dashboard-muted">Forecasted sales</p>
-            <strong>
-              {loaded.forecast ? money(forecast?.forecasted_sales) : "Loading…"}
-            </strong>
-            <p className="dashboard-muted">Expected over the next 30 days</p>
-            {forecast?.growth_percentage != null && (
-              <b
-                className={
-                  Number(forecast.growth_percentage) >= 0
-                    ? "positive"
-                    : "negative"
-                }
-              >
-                {Number(forecast.growth_percentage) >= 0 ? "+" : ""}
-                {Number(forecast.growth_percentage).toFixed(1)}%
-              </b>
-            )}
-          </div>
-          <p className="dashboard-forecast-copy">
-            Sales are expected to{" "}
-            {Number(forecast?.growth_percentage || 0) >= 0
-              ? "increase"
-              : "decrease"}{" "}
-            over the next month.
-            {forecast?.accuracy_percentage != null
-              ? ` Forecast accuracy is ${forecast.accuracy_percentage}%.`
-              : ""}
-          </p>
-          {errors.forecast && (
-            <p className="dashboard-error">{errors.forecast}</p>
-          )}
-          <Link to="/admin/forecasting" className="dashboard-forecast-link">
-            Open forecasting
-          </Link>
-        </section>
-      </div>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4} className="dashboard-empty">
+                    No product sales for this period.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <section className="dashboard-recent-section">
+      <section className="dashboard-recent-section dashboard-panel">
         <div className="dashboard-section-title">
           <h2>Recent sales</h2>
           <p>Latest transactions</p>
         </div>
-        <div className="dashboard-table-wrap">
+        <div className="dashboard-table-wrap" tabIndex={0} role="region" aria-label="Recent sales">
           <table className="dashboard-table dashboard-recent-table">
             <thead>
               <tr>
@@ -339,7 +399,7 @@ export default function Dashboard() {
               ) : !loaded.recent ? (
                 <tr>
                   <td colSpan={6} className="dashboard-empty">
-                    Loading transactions…
+                    <Skeleton variant="rows">Loading transactions…</Skeleton>
                   </td>
                 </tr>
               ) : recent.length ? (
@@ -378,6 +438,6 @@ export default function Dashboard() {
           </table>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

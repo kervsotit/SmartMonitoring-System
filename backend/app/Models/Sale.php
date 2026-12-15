@@ -2,19 +2,27 @@
 
 namespace App\Models;
 
+use App\Http\ReadCache;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 
 class Sale extends Model
 {
+    protected static function booted(): void
+    {
+        static::updated(function (Sale $sale): void {
+            $sale->getConnection()->afterCommit(ReadCache::invalidate(...));
+        });
+    }
+
     protected $fillable = [
-        'reference', 
-        'total', 
-        'payment_method', 
+        'reference',
+        'total',
+        'payment_method',
         'status',
         'voided_at',
-        'void_reason'
+        'void_reason',
     ];
 
     protected function casts(): array

@@ -1,12 +1,8 @@
 .cashier-page {
-  min-height: 100vh;
-  padding: 20px 18px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 270px;
   gap: 24px;
-  background: #edf2f8;
-  color: #172033;
-  font-family: Arial, sans-serif;
+  color: var(--ink);
 }
 .cashier-catalog {
   min-width: 0;
@@ -15,40 +11,51 @@
   margin: 8px 0 14px;
 }
 .cashier-eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  color: #397cf5;
+  color: var(--link);
 }
 .cashier-heading h1 {
-  font-size: 22px;
   margin: 4px 0 6px;
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -.045em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .cashier-heading p {
-  font-size: 11px;
-  color: #71819a;
+  font-size: 12px;
+  color: var(--muted);
   margin: 0;
   line-height: 1.5;
 }
 .cashier-search {
   height: 38px;
-  border: 1px solid #d9e2ef;
-  border-radius: 22px;
-  background: white;
   display: flex;
   align-items: center;
   padding: 0 13px;
   gap: 10px;
-  color: #8da0ba;
+  color: var(--muted);
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .cashier-search span {
   font-size: 22px;
 }
+.cashier-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .cashier-search input {
+  background: transparent;
+  color: var(--ink);
   border: 0;
   outline: 0;
   flex: 1;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .cashier-categories {
   display: flex;
@@ -58,17 +65,17 @@
 }
 .cashier-categories button,
 .cashier-payment button {
-  border: 1px solid #dbe3ee;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: white;
+  background: var(--surface);
   padding: 6px 13px;
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
 }
 .cashier-categories .selected,
 .cashier-payment .selected {
-  background: #3c7df5;
-  border-color: #3c7df5;
+  background: #2563eb;
+  border-color: #2563eb;
   color: white;
 }
 .cashier-products {
@@ -77,21 +84,22 @@
   gap: 14px;
 }
 .cashier-product {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid #dce4ef;
-  border-radius: 15px;
-  background: white;
   min-width: 0;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .cashier-product-art {
-  height: 116px;
-  background: #e6edf8;
-  color: #3e80f7;
+  border-radius: 19px 19px 0 0;
+  height: 84px;
   display: grid;
   place-items: center;
   font-size: 36px;
   font-weight: 700;
+  background: linear-gradient(140deg, #ffffff33, #2563eb24);
+  color: var(--link);
 }
 .cashier-product-info {
   min-height: 91px;
@@ -106,43 +114,44 @@
 }
 .cashier-product-info span,
 .cashier-product-info small {
-  font-size: 10px;
-  color: #72829a;
+  font-size: 12px;
+  color: var(--muted);
 }
 .cashier-product-info b {
-  font-size: 11px;
+  font-size: 12px;
 }
 .cashier-add {
-  position: absolute;
-  right: 11px;
-  bottom: 10px;
   border: 0;
-  border-radius: 9px;
-  background: #3d7ff5;
   color: white;
-  width: 28px;
-  height: 28px;
   font-size: 20px;
   cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2563eb;
+  margin: auto 10px 10px auto;
+  flex: none;
 }
 .cashier-add:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .cashier-order {
-  background: white;
-  border: 1px solid #dce4ef;
-  border-radius: 16px;
   padding: 14px;
   min-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .cashier-order-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  border-bottom: 1px solid #e7ebf1;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 11px;
 }
 .cashier-order-head h2 {
@@ -151,8 +160,8 @@
 }
 .cashier-order-head span,
 .cashier-link {
-  font-size: 9px;
-  color: #71819a;
+  font-size: 12px;
+  color: var(--muted);
 }
 .cashier-link {
   border: 0;
@@ -167,7 +176,7 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  background: #f0f4f9;
+  background: var(--soft);
   border-radius: 12px;
   padding: 10px 7px;
   margin: 11px 0;
@@ -176,13 +185,13 @@
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
-  background: #e4edfc;
-  color: #4280f4;
+  background: var(--soft);
+  color: var(--link);
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 9px;
+  font-size: 12px;
 }
 .cashier-cart-detail {
   flex: 1;
@@ -192,21 +201,21 @@
   gap: 5px;
 }
 .cashier-cart-row strong {
-  font-size: 9px;
+  font-size: 12px;
 }
 .cashier-cart-detail span {
-  font-size: 9px;
-  color: #71819a;
+  font-size: 12px;
+  color: var(--muted);
 }
 .cashier-cart-row > b {
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .cashier-qty {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
   padding: 3px 8px;
   width: max-content;
@@ -221,11 +230,11 @@
   opacity: 0.4;
 }
 .cashier-qty b {
-  font-size: 9px;
+  font-size: 12px;
 }
 .cashier-empty {
-  font-size: 10px;
-  color: #7b8aa0;
+  font-size: 12px;
+  color: var(--muted);
   text-align: center;
   padding: 15px 5px;
 }
@@ -237,17 +246,19 @@
 .cashier-adjust label,
 .cashier-cash label,
 .cashier-payment legend {
-  font-size: 9px;
-  color: #71819a;
+  font-size: 12px;
+  color: var(--muted);
 }
 .cashier-adjust input,
 .cashier-cash input {
+  background: var(--surface);
+  color: var(--ink);
   width: 100%;
   height: 30px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0 10px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .cashier-totals {
   display: grid;
@@ -257,14 +268,14 @@
 .cashier-totals div {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
 }
 .cashier-totals span {
-  color: #71819a;
+  color: var(--muted);
 }
 .cashier-totals .cashier-total {
   font-size: 12px;
-  color: #172033;
+  color: var(--ink);
   margin-top: 3px;
 }
 .cashier-payment {
@@ -281,42 +292,40 @@
 .cashier-payment button {
   border: 0;
   border-radius: 8px;
-  background: #f0f4f9;
+  background: var(--soft);
   flex: 1;
   padding: 8px 4px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 .cashier-payment .selected {
   color: white;
-  background: #3c7df5;
+  background: #2563eb;
 }
 .cashier-cash {
-  background: #f0f4f9;
+  background: var(--soft);
   padding: 10px;
   border-radius: 10px;
   display: grid;
   gap: 6px;
 }
-.cashier-cash input {
-  background: white;
-}
+
 .cashier-cash span {
-  font-size: 9px;
-  color: #71819a;
+  font-size: 12px;
+  color: var(--muted);
   display: flex;
   justify-content: space-between;
 }
 .cashier-pay {
-  height: 36px;
   margin-top: 14px;
   border: 0;
-  border-radius: 9px;
-  background: #3c7df5;
   color: white;
-  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
+  height: 44px;
+  border-radius: 22px;
+  background: #2563eb;
+  font-size: 14px;
 }
 .cashier-pay:disabled {
   opacity: 0.55;
@@ -331,27 +340,27 @@
   flex: 1;
   border: 0;
   border-radius: 8px;
-  background: #f0f4f9;
+  background: var(--soft);
   padding: 9px 4px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .cashier-alert,
 .cashier-notice {
-  font-size: 11px;
+  font-size: 12px;
   padding: 9px 12px;
   border-radius: 8px;
   margin: 0 0 10px;
-  background: #fff0f0;
-  color: #a52b2b;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .cashier-notice {
-  background: #eaf8ef;
-  color: #187540;
+  background: var(--positive-bg);
+  color: var(--positive);
 }
 .cashier-receipt {
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 14px;
   border-top: 1px dashed #ccd5e2;
   padding-top: 10px;
@@ -376,7 +385,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 680px) {
+@media (max-width: 700px) {
   .cashier-page {
     grid-template-columns: 1fr;
   }
@@ -402,20 +411,21 @@
     width: 100%;
   }
 }
-/* Fit the POS inside the app viewport. The product catalog is the only scroll region. */
+/* Scroll the catalog and the order independently on desktop. */
 .cashier-page {
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
   grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
   overflow: hidden;
+  padding: 4px 4px var(--shell-gap);
 }
 
 .cashier-catalog {
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  overflow: hidden;
+  grid-template-rows: auto auto auto minmax(120px, 1fr) auto;
+  overflow-y: auto;
 }
 
 .cashier-heading {
@@ -449,14 +459,14 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 700px) {
   .cashier-page {
     height: auto;
     min-height: 100%;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     gap: 12px;
-    padding: 12px;
+    padding: 4px 4px 16px;
     overflow: visible;
   }
 
@@ -483,7 +493,7 @@
 }
 /* Keep each catalog tile tall enough for its artwork, details, and add control. */
 .cashier-products {
-  grid-auto-rows: minmax(205px, auto);
+  grid-auto-rows: max-content;
 }
 
 .cashier-product {
@@ -493,13 +503,14 @@
 }
 
 .cashier-product-art {
-  flex: 0 0 116px;
+  flex: 0 0 84px;
   width: 100%;
 }
 
 .cashier-product-info {
-  flex: 1 0 88px;
-  padding-bottom: 42px;
+  flex: 1 0 auto;
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
 }
 
 .cashier-search-icon {
@@ -523,16 +534,15 @@
   border-radius: 2px;
   transform: rotate(45deg);
 }
-/* The app sidebar uses broad `aside` selectors; keep those rules off the POS panel. */
+
 .layout main aside.cashier-order {
   align-items: stretch;
-  background: #fff;
-  color: #172033;
+  color: var(--ink);
   padding: 14px;
   gap: 0;
   width: auto;
-  height: 100%;
   flex-direction: column;
+  overflow-y: auto;
 }
 
 .layout main .cashier-order div {
@@ -597,4 +607,14 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
+}
+.cashier-order > * { flex-shrink: 0; }
+.cashier-categories button { min-height: 36px; }
+.cashier-cart-row { flex-wrap: wrap; }
+
+@media (max-width: 480px) {
+  .cashier-products { gap: 8px; }
+  .cashier-product-art { flex-basis: 58px; font-size: 24px; }
+  .cashier-product-info { padding: 10px 8px 6px; }
+  .cashier-categories button { padding: 6px 10px; }
 }

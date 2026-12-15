@@ -1,9 +1,8 @@
-﻿.forecasting-page {
+.forecasting-page {
   min-height: 100%;
   box-sizing: border-box;
-  padding: 24px;
-  background: #f3f5f7;
-  color: #172033;
+  color: var(--ink);
+  padding: 4px 4px var(--shell-gap);
 }
 .forecasting-heading {
   display: flex;
@@ -14,15 +13,17 @@
 }
 .forecasting-heading h1 {
   margin: 0 0 4px;
-  font-size: 21px;
   line-height: 1.3;
-  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -.045em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .forecasting-heading p {
   max-width: 700px;
   margin: 0;
-  color: #71819a;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.5;
 }
 .forecasting-horizons {
@@ -30,29 +31,32 @@
   flex: none;
   gap: 3px;
   padding: 3px;
-  border-radius: 9px;
-  background: #e8edf3;
+  background: var(--wash);
+  border: var(--glass-edge);
+  border-radius: 28px;
+  flex-wrap: wrap;
 }
 .forecasting-horizons button {
-  min-height: 27px;
   padding: 0 11px;
   border: 0;
-  border-radius: 7px;
   background: transparent;
-  color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
+  min-height: 38px;
+  border-radius: 22px;
+  white-space: nowrap;
+  color: var(--ink);
 }
 .forecasting-horizons button.is-selected {
-  background: #fff;
-  color: #172033;
   font-weight: 650;
   box-shadow: 0 1px 3px #17203314;
+  background: #0f172a;
+  color: white;
 }
 .forecasting-horizons button:focus-visible,
 .forecast-horizon-card:focus-visible,
 .forecasting-chart-message button:focus-visible {
-  outline: 3px solid #bfdbfe;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .forecasting-metrics {
@@ -68,68 +72,76 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 13px 14px;
-  border: 1px solid #e3e7ed;
-  border-radius: 11px;
-  background: #fff;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .forecast-metric > span,
 .forecast-horizon-card > span {
-  color: #71819a;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .forecast-metric strong {
   margin-top: 3px;
-  font-size: 17px;
   line-height: 1.2;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  font-size: clamp(19px, 1.65vw, 28px);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 .forecast-metric small {
   margin-top: 5px;
-  color: #91a0b5;
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .forecast-metric em {
   position: absolute;
   right: 13px;
   bottom: 13px;
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 650;
 }
 .is-positive {
-  color: #16934a;
+  color: var(--positive);
 }
 .is-negative {
-  color: #dc3545;
+  color: var(--danger);
 }
 .is-neutral {
-  color: #8a99af;
+  color: var(--muted);
 }
 .forecasting-chart-panel {
   padding: 15px 16px 10px;
-  border: 1px solid #e3e7ed;
-  border-radius: 12px;
-  background: #fff;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .forecasting-chart-heading h2 {
   margin: 0 0 4px;
-  font-size: 12px;
   font-weight: 650;
+  font-size: 17px;
+  letter-spacing: -.025em;
 }
 .forecasting-chart-heading p {
   max-width: 760px;
   margin: 0;
-  color: #71819a;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.5;
 }
 .forecasting-legend {
   display: flex;
   gap: 14px;
   margin-top: 8px;
-  color: #71819a;
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .forecasting-legend span {
   display: flex;
@@ -143,16 +155,16 @@
   border-radius: 2px;
 }
 .legend-recorded {
-  background: #2864eb;
+  background: var(--chart-blue);
 }
 .legend-forecast {
   height: 0 !important;
-  border-top: 2px dashed #0f9691;
+  border-top: 2px dashed var(--projection);
 }
 .forecasting-chart {
-  height: 220px;
   width: 100%;
   margin-top: 3px;
+  height: clamp(235px, 30vh, 340px);
 }
 .forecasting-chart-message {
   display: flex;
@@ -160,35 +172,35 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: #71819a;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .forecasting-chart-message.forecasting-error {
   flex-direction: column;
-  color: #a83232;
+  color: var(--danger);
 }
 .forecasting-chart-message button {
   padding: 7px 13px;
-  border: 1px solid #dce3ec;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: #fff;
-  color: #334155;
-  font-size: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
   cursor: pointer;
 }
 .forecast-tooltip {
   display: grid;
   gap: 4px;
   padding: 9px 11px;
-  border: 1px solid #e3e7ed;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 4px 14px #17203314;
-  font-size: 9px;
+  font-size: 12px;
 }
 .forecast-tooltip strong {
   margin-bottom: 2px;
-  color: #172033;
+  color: var(--ink);
 }
 .forecasting-insights {
   display: grid;
@@ -202,19 +214,21 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 12px;
-  border: 1px solid #e3e7ed;
-  border-radius: 10px;
-  background: #fff;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .forecasting-insights h3 {
   margin: 0;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
 }
 .forecasting-insights p {
   margin: 10px 0 0;
-  color: #71819a;
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.45;
 }
 .forecasting-horizon-cards {
@@ -230,14 +244,18 @@
   align-items: flex-start;
   gap: 4px;
   padding: 10px 13px;
-  border: 1px solid #e3e7ed;
-  border-radius: 10px;
-  background: #fff;
   text-align: left;
   cursor: pointer;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .forecast-horizon-card.is-selected {
-  border-color: #9bbcff;
+  background: var(--selected-bg);
+  border-color: #2563eb;
+  box-shadow: inset 0 0 0 1px #2563eb;
 }
 .forecast-horizon-card strong {
   font-size: 14px;
@@ -246,7 +264,7 @@
   font-variant-numeric: tabular-nums;
 }
 .forecast-horizon-card em {
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 650;
 }
@@ -260,7 +278,7 @@
 }
 @media (max-width: 600px) {
   .forecasting-page {
-    padding: 18px 12px;
+    padding: 4px 4px 16px;
   }
   .forecasting-metrics {
     grid-template-columns: 1fr;
@@ -286,6 +304,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .forecasting-horizon-cards {
+    grid-template-columns: 1fr;
     gap: 7px;
   }
   .forecast-horizon-card {

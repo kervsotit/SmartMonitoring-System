@@ -2,13 +2,21 @@
 
 namespace App\Models;
 
+use App\Http\ReadCache;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Product extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::updated(function (Product $product): void {
+            $product->getConnection()->afterCommit(ReadCache::invalidate(...));
+        });
+    }
 
     protected $fillable = [
         'sku',
@@ -20,13 +28,12 @@ class Product extends Model
         'is_active',
     ];
 
-        /**
-         * Cast database values to the types the API should return.
-         * `price` stays a string like "12.50" so money never becomes a float.
-         *
-         * @return array<string, string>
-         */
-
+    /**
+     * Cast database values to the types the API should return.
+     * `price` stays a string like "12.50" so money never becomes a float.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
 
@@ -42,5 +49,4 @@ class Product extends Model
     {
         return $this->hasMany(SaleItem::class);
     }
-
 }

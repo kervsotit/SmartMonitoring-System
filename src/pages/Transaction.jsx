@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getSale } from "../services/api.js";
@@ -80,13 +81,13 @@ export default function Transaction() {
   const tax = 0;
 
   return (
-    <main className="transaction-page">
+    <div className="transaction-page">
       <Link className="transaction-back" to="/admin/sales">
         Back to sales
       </Link>
       {loading ? (
         <p className="transaction-message" role="status">
-          Loading transaction...
+          <Skeleton variant="rows">Loading transaction...</Skeleton>
         </p>
       ) : error ? (
         <p className="transaction-error" role="alert">
@@ -203,6 +204,6 @@ export default function Transaction() {
           </aside>
         </>
       ) : null}
-    </main>
+    </div>
   );
 }

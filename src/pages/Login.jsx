@@ -1,5 +1,6 @@
 import "./design.css";
 import Button from "../components/ui/Buttons.jsx";
+import ThemeToggle from "../components/ui/ThemeToggle.jsx";
 import { useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
@@ -14,7 +15,7 @@ function Leftlog() {
         See what sold. <br></br>Know what is next.
       </h1>
       <p>
-        Sales, Products, and a forecast build from this store's own history.
+        Track sales and inventory, and see forecasts based on your store's sales history.
       </p>
     </div>
   );
@@ -88,6 +89,7 @@ function Rightlog() {
   return (
     <div className="right-container">
       <div className="login-header">
+        <ThemeToggle />
         <h1>Sign in</h1>
         <p>BrightCorner Market</p>
       </div>
@@ -190,8 +192,10 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <Leftlog />
-      <Rightlog />
+      <div className="login-panel">
+        <Leftlog />
+        <Rightlog />
+      </div>
     </div>
   );
 }

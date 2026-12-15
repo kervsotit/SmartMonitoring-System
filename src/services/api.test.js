@@ -1,10 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiRequest, getCurrentUser, getProducts, gotProducts, login, logout } from './api.js';
-import { getAuthSession, getAuthToken, setAuthSession } from './auth.js';
+import { clearAuthSession, getAuthSession, getAuthToken, setAuthSession } from './auth.js';
 import { jsonResponse, loginData } from '../test/authFixtures.js';
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
+});
+
+it('reuses GET responses only within the session that fetched them', async () => {
+  fetch.mockResolvedValueOnce(jsonResponse({ data: [{ id: 1 }] }))
+    .mockResolvedValueOnce(jsonResponse({ data: [{ id: 2 }] }));
+  setAuthSession(loginData());
+  expect(await gotProducts()).toEqual([{ id: 1 }]);
+  expect(await gotProducts()).toEqual([{ id: 1 }]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  clearAuthSession();
+  setAuthSession(loginData());
+  expect(await gotProducts()).toEqual([{ id: 2 }]);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it('preserves pagination metadata, filters, cancellation and numeric page compatibility', async () => {

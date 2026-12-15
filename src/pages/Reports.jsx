@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import Skeleton from "../components/ui/Skeleton.jsx";
+import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   Bar,
@@ -93,12 +94,13 @@ export default function Reports() {
     return () => controller.abort();
   }, [isProductReport, period, refreshKey]);
 
+  const { current: currentSales, previous: previousSales } = salesData;
   const chartData = useMemo(() => {
     if (isProductReport) return products;
-    const daily = salesData.current.map((point, index) => ({
+    const daily = currentSales.map((point, index) => ({
       ...point,
       label: shortDate(point.date),
-      previousRevenue: Number(salesData.previous[index]?.revenue || 0),
+      previousRevenue: Number(previousSales[index]?.revenue || 0),
     }));
     if (!isMonthlyReport) return daily;
     const monthly = new Map();
@@ -118,13 +120,13 @@ export default function Reports() {
       monthly.set(month, bucket);
     }
     return [...monthly.values()];
-  }, [isProductReport, isMonthlyReport, products, salesData]);
+  }, [isProductReport, isMonthlyReport, products, currentSales, previousSales]);
 
-  const salesTotal = salesData.current.reduce(
+  const salesTotal = currentSales.reduce(
     (sum, point) => sum + Number(point.revenue || 0),
     0,
   );
-  const previousTotal = salesData.previous.reduce(
+  const previousTotal = previousSales.reduce(
     (sum, point) => sum + Number(point.revenue || 0),
     0,
   );
@@ -244,13 +246,13 @@ export default function Reports() {
           </div>
         ) : loading ? (
           <div className="reports-message" role="status">
-            Loading report...
+            <Skeleton variant="chart">Loading report...</Skeleton>
           </div>
         ) : isProductReport && !products.length ? (
           <div className="reports-message">
             No product sales found for this period.
           </div>
-        ) : !isProductReport && !salesData.current.length ? (
+        ) : !isProductReport && !currentSales.length ? (
           <div className="reports-message">No sales found for this period.</div>
         ) : (
           <>
@@ -261,15 +263,15 @@ export default function Reports() {
                     data={chartData}
                     margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
                   >
-                    <CartesianGrid stroke="#e9edf2" vertical={false} />
+                    <CartesianGrid stroke="var(--grid-line)" vertical={false} />
                     <XAxis
                       dataKey="product"
-                      tick={{ fontSize: 10, fill: "#71819a" }}
+                      tick={{ fontSize: 11, fill: "var(--muted)" }}
                       tickLine={false}
                       axisLine={false}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fill: "#91a0b5" }}
+                      tick={{ fontSize: 11, fill: "var(--muted)" }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -279,7 +281,7 @@ export default function Reports() {
                     <Bar
                       dataKey="units_sold"
                       name="Units sold"
-                      fill="#2864eb"
+                      fill="var(--chart-blue)"
                       radius={[5, 5, 0, 0]}
                     />
                   </BarChart>
@@ -290,24 +292,24 @@ export default function Reports() {
                   >
                     <defs>
                       <linearGradient id="reports-revenue-fade" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#2864eb" stopOpacity={0.24} />
-                        <stop offset="100%" stopColor="#2864eb" stopOpacity={0} />
+                        <stop offset="0%" stopColor="var(--chart-blue)" stopOpacity={0.24} />
+                        <stop offset="100%" stopColor="var(--chart-blue)" stopOpacity={0} />
                       </linearGradient>
                       <linearGradient id="reports-previous-fade" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#94a3b8" stopOpacity={0.16} />
-                        <stop offset="100%" stopColor="#94a3b8" stopOpacity={0} />
+                        <stop offset="0%" stopColor="var(--comparison)" stopOpacity={0.16} />
+                        <stop offset="100%" stopColor="var(--comparison)" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke="#e9edf2" vertical={false} />
+                    <CartesianGrid stroke="var(--grid-line)" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 10, fill: "#91a0b5" }}
+                      tick={{ fontSize: 11, fill: "var(--muted)" }}
                       tickLine={false}
                       axisLine={false}
                       minTickGap={24}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fill: "#91a0b5" }}
+                      tick={{ fontSize: 11, fill: "var(--muted)" }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(value) => `PHP ${value}`}
@@ -340,7 +342,7 @@ export default function Reports() {
                       type="monotone"
                       dataKey="revenue"
                       name="Selected period"
-                      stroke="#2864eb"
+                      stroke="var(--chart-blue)"
                       strokeWidth={2}
                       dot={false}
                       activeDot={{ r: 4 }}
@@ -350,7 +352,7 @@ export default function Reports() {
                         type="monotone"
                         dataKey="previousRevenue"
                         name="Previous period"
-                        stroke="#94a3b8"
+                        stroke="var(--comparison)"
                         strokeWidth={2}
                         dot={false}
                         activeDot={{ r: 4 }}

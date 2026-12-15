@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getSales } from "../services/api.js";
@@ -226,7 +227,7 @@ export default function Sales() {
             {loading ? (
               <tr>
                 <td className="sales-empty" colSpan={6}>
-                  Loading transactions…
+                  <Skeleton variant="rows">Loading transactions…</Skeleton>
                 </td>
               </tr>
             ) : result.data.length === 0 ? (

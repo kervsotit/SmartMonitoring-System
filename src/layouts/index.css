@@ -1,293 +1,94 @@
 .layout {
-  display: flex;
-  flex-direction: row;
-  height: 100vh;
-  overflow: hidden;
-  position: relative;
-  background: #f3f5f7;
-}
-.layout > .app-sidebar {
-  z-index: 5;
-  display: flex;
-  flex: 0 0 218px;
-  flex-direction: column;
-  gap: 0;
-  height: 100vh;
-  box-sizing: border-box;
-  padding: 22px 10px 12px 16px;
-  background: #0f172a;
-  color: #fff;
-}
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 29px;
-  padding: 0 0 0 0;
-  color: #fff;
-}
-.sidebar-brand strong {
-  font-size: 14px;
-  font-weight: 700;
-}
-.sidebar-logo {
+  --shell-gap: clamp(12px, 1.6vw, 26px);
   display: grid;
-  width: 26px;
-  height: 26px;
-  place-items: center;
-  border-radius: 7px;
-  background: #2563eb;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--shell-gap);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--shell-gap) var(--shell-gap) 0;
+  box-sizing: border-box;
+  background: var(--app-backdrop);
+  color: var(--ink);
 }
-.sidebar-logo svg {
-  width: 19px;
-  height: 19px;
-  fill: #fff;
-}
-.sidebar-store {
-  margin: 10px 0 15px;
-  color: #94a3b8;
-  font-size: 10px;
-}
-.sidebar-navigation {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-}
-.sidebar-navigation .nav:nth-child(8) {
-  margin-top: 12px;
-  background-image: linear-gradient(#334155, #334155);
-  background-position: top;
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-}
-.layout > .app-sidebar .account-menu {
+.app-bar, .sidebar-brand, .account-menu {
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: 100%;
-  max-width: none;
-  margin-top: auto;
-  padding: 12px 0 15px;
-  overflow: visible;
+  gap: 12px;
+  min-width: 0;
+}
+.app-bar {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  margin-bottom: var(--shell-gap);
+  padding: 10px 16px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 1px #ffffffb3, 0 6px 22px #0f172a12;
+  backdrop-filter: blur(24px) saturate(125%);
+}
+.sidebar-brand { font-size: 18px; letter-spacing: -.04em; }
+.sidebar-brand svg { color: var(--link); }
+.sidebar-brand span {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.account-avatar, .logout-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
 }
 .account-avatar {
-  display: grid;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: 50%;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-size: 9px;
-  font-weight: 700;
-}
-.account-details {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-  overflow: hidden;
-}
-.account-details strong {
-  overflow: hidden;
-  color: #f8fafc;
-  font-size: 10px;
+  color: white;
+  background: #0f172a;
+  font-size: 12px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.account-details small {
-  color: #94a3b8;
-  font-size: 9px;
-}
+.account-details { display: grid; min-width: 0; gap: 2px; font-size: 13px; }
+.account-details > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.account-details small { color: var(--muted); }
 .logout-button {
-  display: grid;
-  width: 27px;
-  height: 27px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
   cursor: pointer;
 }
-.logout-button:hover {
-  background: #1e293b;
-  color: white;
-}
-.logout-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
+.logout-button:hover { background: var(--soft); }
+.logout-button:focus-visible { outline: 3px solid var(--focus); }
+.logout-button:disabled { cursor: wait; opacity: .65; }
 .layout > main {
-  flex: 1;
-  min-width: 0;
   min-height: 0;
-  height: 100vh;
+  min-width: 0;
   overflow-y: auto;
   position: relative;
 }
-@media (max-width: 640px) {
-  .layout > .app-sidebar {
-    flex-basis: 66px;
-    align-items: center;
-    padding: 14px 7px;
-  }
-  .sidebar-brand {
-    justify-content: center;
-  }
-  .sidebar-brand strong,
-  .sidebar-store,
-  .account-details,
-  .logout-button {
-    display: none;
-  }
-  .sidebar-navigation {
-    margin-top: 18px;
-    align-items: center;
-  }
-  .sidebar-navigation .nav {
-    justify-content: center;
-    width: 48px;
-    padding: 0;
-    font-size: 0;
-  }
-  .sidebar-navigation .nav-label {
-    display: none;
-  }
-  .sidebar-navigation .nav::after {
-    content: none;
-  }
-  .sidebar-navigation .nav::after {
-    font-size: 10px;
-  }
-  .sidebar-navigation .nav:nth-child(1)::after {
-    content: "D";
-  }
-  .sidebar-navigation .nav:nth-child(2)::after {
-    content: "S";
-  }
-  .sidebar-navigation .nav:nth-child(3)::after {
-    content: "P";
-  }
-  .sidebar-navigation .nav:nth-child(4)::after {
-    content: "A";
-  }
-  .sidebar-navigation .nav:nth-child(5)::after {
-    content: "F";
-  }
-  .sidebar-navigation .nav:nth-child(6)::after {
-    content: "R";
-  }
-  .sidebar-navigation .nav:nth-child(7)::after {
-    content: "⚙";
-  }
-  .sidebar-navigation .nav:nth-child(7) {
-    margin-top: 10px;
-    background-image: none;
-  }
-  .layout > .app-sidebar .account-menu {
-    justify-content: center;
-    padding-bottom: 8px;
-  }
-  .account-avatar {
-    width: 30px;
-  }
-}
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .layout {
-    height: 100dvh;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
-  .layout > main {
-    order: 0;
-    width: 100%;
-    height: auto;
-    flex: 1 1 auto;
-  }
-  .layout > .app-sidebar {
-    order: 1;
-    flex: 0 0 auto;
-    width: 100%;
-    height: auto;
-    min-height: 62px;
-    flex-direction: row;
-    align-items: stretch;
-    padding: 5px 0 env(safe-area-inset-bottom, 0px);
-    border-top: 1px solid #263246;
-  }
-  .sidebar-brand,
-  .sidebar-brand strong,
-  .sidebar-store,
-  .account-details,
-  .logout-button,
-  .layout > .app-sidebar .account-menu {
-    display: none;
-  }
-  .sidebar-navigation {
-    flex-direction: row;
-    align-items: stretch;
-    gap: 3px;
-    width: 100%;
-    margin: 0;
-    padding: 0 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .sidebar-navigation::-webkit-scrollbar {
-    display: none;
-  }
-  .sidebar-navigation .nav {
-    flex: 0 0 68px;
-    min-height: 52px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    padding: 4px 2px;
-    font-size: 10px;
-    text-align: center;
-  }
-  .sidebar-navigation .nav-label {
-    display: block;
-    white-space: nowrap;
-  }
-  .sidebar-navigation .nav::after {
-    content: none;
-  }
-  .sidebar-navigation .nav:nth-child(7) {
-    margin-top: 0;
-    background-image: none;
-  }
-  .sidebar-navigation .nav.active::before {
-    top: 0;
-    right: 18px;
-    bottom: auto;
-    left: 18px;
-    width: auto;
-    height: 2px;
-    border-radius: 0 0 2px 2px;
-  }
-  .page-transition-cashier {
-    height: auto;
-    min-height: 100%;
-  }
-  .cashier-page {
-    min-height: 0;
-  }
+  .layout > main { grid-row: 2; }
+  .app-bar { padding: 7px 10px; }
+  .sidebar-brand, .account-menu { gap: 6px; }
+  .sidebar-brand span, .account-details { display: none; }
 }
 
 .page-transition {
   width: 100%;
   min-width: 0;
-  animation: page-enter 200ms ease-out both;
+  animation: page-enter 200ms ease-out;
+}
+
+.page-transition:has(> .dashboard-page) {
+  animation: none;
 }
 
 .page-transition-cashier {
@@ -318,7 +119,7 @@
 .login-header,
 .login-page > .left-container > *,
 .login-page > .right-container > * {
-  animation: content-reveal 220ms ease-out both;
+  animation: content-reveal 220ms ease-out backwards;
 }
 
 .dashboard-stats > :nth-child(2),

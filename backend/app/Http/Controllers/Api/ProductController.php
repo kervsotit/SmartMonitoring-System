@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\DashboardCache;
+use App\Http\InventoryPlan;
 use App\Http\Pagination;
 use App\Http\ReadCache;
 use App\Models\Product;
@@ -25,7 +26,8 @@ class ProductController extends Controller
             'category' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
             'include_metrics' => ['sometimes', 'boolean'],
-            'stock' => ['sometimes', Rule::in(['in', 'low', 'out', 'available'])],
+            'include_inventory' => ['sometimes', 'boolean'],
+            'stock' => ['sometimes', Rule::in(['in', 'low', 'out', 'available', 'reorder'])],
             'sort' => ['sometimes', Rule::in(['id', 'name', 'sku', 'price', 'stock_quantity', 'created_at'])],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
         ]);
@@ -33,7 +35,9 @@ class ProductController extends Controller
             $filters['search'] = trim($filters['search']);
         }
 
-        $data = ReadCache::remember($request, 'products:index', function () use ($filters): array {
+        $today = now()->startOfDay();
+        $namespace = ($filters['include_inventory'] ?? false) ? 'products:inventory:'.$today->toDateString() : 'products:index';
+        $data = ReadCache::remember($request, $namespace, function () use ($filters, $today): array {
             $products = Product::query();
             if (isset($filters['search']) && $filters['search'] !== '') {
                 $term = '%'.mb_strtolower($filters['search']).'%';
@@ -51,6 +55,7 @@ class ProductController extends Controller
                 $products->where('is_active', true);
                 match ($filters['stock']) {
                     'out' => $products->where('stock_quantity', 0),
+                    'reorder' => $products->whereColumn('stock_quantity', '<=', 'reorder_level'),
                     'low' => $products->where('stock_quantity', '>', 0)->whereColumn('stock_quantity', '<=', 'reorder_level'),
                     'in' => $products->whereColumn('stock_quantity', '>', 'reorder_level'),
                     'available' => $products->where('stock_quantity', '>', 0),
@@ -86,6 +91,10 @@ class ProductController extends Controller
             $page = $products->orderBy($filters['sort'] ?? 'name', $filters['direction'] ?? 'asc')
                 ->orderBy('id')
                 ->paginate((int) ($filters['limit'] ?? 10), ['*'], 'page', (int) ($filters['page'] ?? 1), (int) $summary->total);
+
+            if ($filters['include_inventory'] ?? false) {
+                InventoryPlan::attach($page->getCollection(), $today);
+            }
 
             return Pagination::response($page, ['summary' => [
                 'total' => (int) $summary->total,

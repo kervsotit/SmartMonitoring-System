@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Products from "./Products.jsx";
@@ -57,6 +57,17 @@ describe("catalog pagination", () => {
     await user.click(dialog.getByRole("button", { name: "Save product" }));
     await waitFor(() => expect(getProducts).toHaveBeenCalledTimes(2));
     expect(screen.queryByText("New product")).not.toBeInTheDocument();
+  });
+
+  it("keeps the cashier on the requested page after the initial debounce interval", async () => {
+    vi.useFakeTimers();
+    await act(async () => { render(<Cashier />); });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(300));
+    expect(screen.getByRole("button", { name: "Add Product 2" })).toBeVisible();
+    expect(getProducts).toHaveBeenCalledTimes(2);
   });
 
   it("preserves the cashier cart across pages and refreshes only the visible page after checkout", async () => {

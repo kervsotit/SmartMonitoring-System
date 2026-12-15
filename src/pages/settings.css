@@ -1,9 +1,8 @@
 .settings-page {
   min-height: 100%;
   box-sizing: border-box;
-  padding: 18px 16px 28px;
-  background: #f3f5f7;
-  color: #172033;
+  color: var(--ink);
+  padding: 4px 4px var(--shell-gap);
 }
 .settings-form {
   max-width: 1100px;
@@ -18,35 +17,37 @@
 }
 .settings-heading h1 {
   margin: 0 0 4px;
-  font-size: 21px;
   line-height: 1.3;
-  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -.045em;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .settings-heading p {
   margin: 0;
-  color: #71819a;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.5;
 }
 .settings-save {
   min-width: 80px;
-  height: 32px;
   padding: 0 15px;
-  border: 1px solid #e2e6ec;
-  border-radius: 7px;
-  background: #fff;
-  color: #172033;
-  font-size: 9px;
+  border: 1px solid var(--line);
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  height: 40px;
+  background: #0f172a;
+  color: #fff;
+  border-radius: 24px;
 }
 .settings-save:hover:not(:disabled) {
   border-color: #b8c8df;
-  background: #f8fafc;
+  background: #334155;
 }
 .settings-save:focus-visible,
 .settings-switch:focus-visible {
-  outline: 3px solid #bfdbfe;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .settings-save:disabled {
@@ -56,14 +57,16 @@
 .settings-card {
   margin-bottom: 10px;
   padding: 14px 12px;
-  border: 1px solid #e3e7ed;
-  border-radius: 10px;
-  background: #fff;
+  background: var(--glass);
+  border: var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 .settings-card h2 {
   margin: 0 0 13px;
-  font-size: 11px;
   font-weight: 650;
+  font-size: 17px;
 }
 .settings-fields {
   display: grid;
@@ -76,23 +79,23 @@
   gap: 5px;
 }
 .settings-field > span {
-  color: #344258;
-  font-size: 8px;
+  color: var(--ink);
+  font-size: 12px;
   font-weight: 500;
 }
 .settings-field input,
 .settings-field select {
   box-sizing: border-box;
   width: 100%;
-  height: 30px;
+  height: 40px;
   min-width: 0;
   padding: 0 9px;
-  border: 1px solid #e1e6ed;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
-  color: #172033;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
 }
 .settings-field input:focus,
 .settings-field select:focus {
@@ -100,8 +103,8 @@
   outline: 2px solid #dbeafe;
 }
 .settings-field input[readonly] {
-  background: #f8fafc;
-  color: #536176;
+  background: var(--soft);
+  color: var(--muted);
 }
 .settings-business-fields .settings-field:nth-child(3),
 .settings-account-fields .settings-field:nth-child(3) {
@@ -123,71 +126,71 @@
 }
 .settings-notification-row strong {
   display: block;
-  color: #263348;
-  font-size: 9px;
+  color: var(--ink);
+  font-size: 12px;
   font-weight: 600;
 }
 .settings-notification-row p {
   margin: 3px 0 0;
-  color: #71819a;
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 12px;
   line-height: 1.4;
 }
 .settings-switch {
   position: relative;
-  flex: 0 0 23px;
-  width: 23px;
-  height: 13px;
   padding: 0;
   border: 0;
   border-radius: 99px;
-  background: #cbd5e1;
   cursor: pointer;
   transition: background 0.15s;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 42px;
+  background: #64748b;
 }
 .settings-switch span {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 9px;
-  height: 9px;
   border-radius: 50%;
-  background: #fff;
+  background: white;
   transition: transform 0.15s;
+  width: 18px;
+  height: 18px;
+  top: 3px;
+  left: 3px;
 }
 .settings-switch.is-on {
   background: #2864eb;
 }
 .settings-switch.is-on span {
-  transform: translateX(10px);
+  transform: translateX(18px);
 }
 .settings-preference-fields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .settings-hint {
   margin: 11px 0 0;
-  color: #71819a;
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .settings-message,
 .settings-loading {
   margin: 0 0 10px;
   padding: 9px 11px;
-  border: 1px solid #e2e6ec;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: #fff;
-  font-size: 9px;
+  background: var(--surface);
+  font-size: 12px;
 }
 .settings-error {
   border-color: #f2c7c4;
-  color: #b42318;
+  color: var(--danger);
 }
 .settings-success {
   border-color: #b8e2c6;
-  color: #187540;
+  color: var(--positive);
 }
 .settings-loading {
-  color: #71819a;
+  color: var(--muted);
 }
 @media (max-width: 650px) {
   .settings-page {

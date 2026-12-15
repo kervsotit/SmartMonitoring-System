@@ -9,10 +9,11 @@
   gap: 5px;
   margin: 0 auto;
   padding: 4px 10px;
-  border: 1px solid #e5e7eb;
+  background: var(--glass);
+  border: var(--glass-edge);
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 4px 12px rgb(30 41 59 / 7%);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
 }
 
 .pagination-controls.pagination-shell > button,
@@ -26,7 +27,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #475569;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -45,8 +46,8 @@
 
 .pagination-controls.pagination-shell > button:hover:not(:disabled),
 .pagination-controls.pagination-shell .pagination-pages > button:hover:not(:disabled) {
-  background: #f1f5f9;
-  color: #1e293b;
+  background: var(--soft);
+  color: var(--ink);
 }
 
 .pagination-controls.pagination-shell .pagination-pages > button.is-current {
@@ -79,7 +80,7 @@
   display: grid;
   width: 16px;
   place-items: center;
-  color: #64748b;
+  color: var(--muted);
   font-size: 17px;
 }
 

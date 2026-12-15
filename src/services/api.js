@@ -1,4 +1,4 @@
-﻿import { clearAuthSession, getAuthToken, setAuthSession } from "./auth.js";
+﻿import { clearAuthSession, getAuthToken, setAuthSession, subscribeToAuth } from "./auth.js";
 
 // Keep requests on the API routes so they bypass web-session CSRF middleware.
 const configuredApiBaseUrl = (
@@ -15,6 +15,9 @@ function clearResponseCache() {
   responseCacheGeneration += 1;
   responseCache.clear();
 }
+
+// Invalidate cached responses and pending cache writes on session changes.
+subscribeToAuth(clearResponseCache);
 
 export class ApiError extends Error {
   constructor(message, status = 0, errors = {}, retryAfter = null) {
@@ -44,10 +47,6 @@ export async function apiRequest(path, options = {}) {
     throw new DOMException("The request was aborted.", "AbortError");
   }
   const requestUrl = `${API_BASE_URL}/${cleanPath}`;
-
-  console.log("API Request:", path, requestOptions);
-  console.log("API Base URL:", API_BASE_URL);
-
 
   const cacheKey = method === "GET"
     ? `${requestToken}:${requestUrl}:${unwrapData}`
@@ -214,6 +213,18 @@ export function getProducts(filters = 1, signal) {
       params.set(key, String(typeof value === "boolean" ? Number(value) : value));
   }
   return apiRequest(`products?${params}`, { unwrapData: false, signal });
+}
+
+export async function getStockAlerts(signal) {
+  const settings = await getSettings(signal);
+  if (settings.notifications?.low_stock_alerts === false) return null;
+  return getProducts({
+    stock: "reorder",
+    sort: "stock_quantity",
+    direction: "asc",
+    limit: 3,
+    include_metrics: false,
+  }, signal);
 }
 export function createProduct(product) {
   return apiRequest("products", {

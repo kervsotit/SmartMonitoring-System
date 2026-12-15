@@ -22,13 +22,15 @@ const NAV_ICONS = {
   Settings,
 }
 
-export default function Navigation({ name, route }) {
+export default function Navigation({ name, route, compact }) {
   const Icon = NAV_ICONS[name]
 
   return (
     <NavLink
       className={({ isActive }) => `nav${isActive ? ' active' : ''}`}
       to={route}
+      aria-label={name}
+      title={compact ? name : undefined}
       end={route === '/admin'}
     >
       {Icon && <Icon className="nav-icon" aria-hidden="true" />}

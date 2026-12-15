@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useState } from "react";
 import { getSettings, saveSettings } from "../services/api.js";
 import { updateAuthUser } from "../services/auth.js";
@@ -177,7 +178,7 @@ export default function Settings() {
   }
 
   return (
-    <main className="settings-page">
+    <div className="settings-page">
       <form className="settings-form" onSubmit={handleSave}>
         <header className="settings-heading">
           <div>
@@ -208,7 +209,7 @@ export default function Settings() {
         )}
         {loading && (
           <p className="settings-loading" role="status">
-            Loading settings...
+            <Skeleton variant="rows">Loading settings...</Skeleton>
           </p>
         )}
 
@@ -406,6 +407,6 @@ export default function Settings() {
           </p>
         </section>
       </form>
-    </main>
+    </div>
   );
 }

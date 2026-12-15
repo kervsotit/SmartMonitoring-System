@@ -31,18 +31,18 @@ function SalesTooltip({ active, payload, label }) {
 
 export default function DashboardChart({ data }) {
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer width="100%" height="100%" minHeight={190}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
         <defs>
           <linearGradient id="dashboard-sales-fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity={0.24} />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--chart-blue)" stopOpacity={0.24} />
+            <stop offset="100%" stopColor="var(--chart-blue)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid stroke="#edf0f4" vertical={false} />
+        <CartesianGrid stroke="var(--grid-line)" vertical={false} />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 9, fill: "#8a98ad" }}
+          tick={{ fontSize: 11, fill: "var(--muted)" }}
           axisLine={false}
           tickLine={false}
           interval="preserveStartEnd"
@@ -54,13 +54,14 @@ export default function DashboardChart({ data }) {
               maximumFractionDigits: 1,
             })}`
           }
-          tick={{ fontSize: 9, fill: "#8a98ad" }}
+          tick={{ fontSize: 11, fill: "var(--muted)" }}
           axisLine={false}
           tickLine={false}
-          width={42}
+          width={56}
         />
         <Tooltip content={<SalesTooltip />} />
         <Area
+          isAnimationActive={false}
           type="monotone"
           dataKey="current"
           fill="url(#dashboard-sales-fade)"
@@ -71,17 +72,19 @@ export default function DashboardChart({ data }) {
         />
         <Line
           name="This period"
+          isAnimationActive={false}
           type="monotone"
           dataKey="current"
-          stroke="#2563eb"
-          strokeWidth={2}
+          stroke="var(--chart-blue)"
+          strokeWidth={3}
           dot={false}
         />
         <Line
           name="Previous period"
+          isAnimationActive={false}
           type="monotone"
           dataKey="previous"
-          stroke="#9aa9be"
+          stroke="var(--comparison)"
           strokeWidth={1.5}
           strokeDasharray="4 4"
           dot={false}

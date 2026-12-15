@@ -1,3 +1,4 @@
+import Skeleton from "../components/ui/Skeleton.jsx";
 import { useEffect, useState } from "react";
 import {
   Area,
@@ -271,7 +272,7 @@ export default function Analytics() {
   ];
 
   return (
-    <main className="analytics-page">
+    <div className="analytics-page">
       <header className="analytics-heading">
         <div>
           <h1>Analytics</h1>
@@ -302,7 +303,7 @@ export default function Analytics() {
             <article className="analytics-metric" key={metric.label}>
               <h2>{metric.label}</h2>
               <p key={loading ? "loading" : metric.value} aria-live="polite">
-                {loading ? "Loading..." : metric.value}
+                {loading ? <Skeleton>Loading...</Skeleton> : metric.value}
               </p>
               <span>
                 {
@@ -332,7 +333,7 @@ export default function Analytics() {
             </p>
           ) : trendLoading ? (
             <p className="analytics-chart-message" role="status">
-              Loading revenue trend...
+              <Skeleton variant="chart">Loading revenue trend...</Skeleton>
             </p>
           ) : (
             <div
@@ -347,20 +348,20 @@ export default function Analytics() {
                 >
                   <defs>
                     <linearGradient id="analytics-revenue-fade" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#2864eb" stopOpacity={0.24} />
-                      <stop offset="100%" stopColor="#2864eb" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--chart-blue)" stopOpacity={0.24} />
+                      <stop offset="100%" stopColor="var(--chart-blue)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#e9edf2" vertical={false} />
+                  <CartesianGrid stroke="var(--grid-line)" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 10, fill: "#91a0b5" }}
+                    tick={{ fontSize: 11, fill: "var(--muted)" }}
                     tickLine={false}
                     axisLine={false}
                     minTickGap={24}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: "#91a0b5" }}
+                    tick={{ fontSize: 11, fill: "var(--muted)" }}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={compactMoney}
@@ -380,7 +381,7 @@ export default function Analytics() {
                     type="monotone"
                     dataKey="revenue"
                     name="Revenue"
-                    stroke="#2864eb"
+                    stroke="var(--chart-blue)"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 4 }}
@@ -407,7 +408,7 @@ export default function Analytics() {
             </p>
           ) : categoryLoading ? (
             <p className="analytics-chart-message" role="status">
-              Loading category sales...
+              <Skeleton variant="rows">Loading category sales...</Skeleton>
             </p>
           ) : categories.length === 0 ? (
             <p className="analytics-chart-message">
@@ -459,7 +460,7 @@ export default function Analytics() {
         </div>
         {insightsLoading ? (
           <p className="analytics-chart-message" role="status">
-            Loading key insights...
+            <Skeleton variant="rows">Loading key insights...</Skeleton>
           </p>
         ) : (
           <>
@@ -498,7 +499,7 @@ export default function Analytics() {
           </p>
         ) : performanceLoading ? (
           <p className="analytics-chart-message" role="status">
-            Loading product performance...
+            <Skeleton variant="rows">Loading product performance...</Skeleton>
           </p>
         ) : performance.length === 0 ? (
           <p className="analytics-chart-message">
@@ -535,6 +536,6 @@ export default function Analytics() {
           </ol>
         )}
       </section>
-    </main>
+    </div>
   );
 }

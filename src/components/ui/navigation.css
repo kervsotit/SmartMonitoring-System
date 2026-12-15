@@ -1,6 +1,59 @@
-.nav{position:relative;display:flex;align-items:center;gap:11px;min-height:36px;width:100%;padding:0 12px;border-radius:9px;color:#cbd5e1;text-decoration:none;font-size:12px;transition:background-color .16s ease,color .16s ease}
-.nav-icon{width:16px;height:16px;flex:none;stroke-width:1.8}
-.nav:hover{background:#1e293b;color:#fff}
-.nav.active{background:#1e293b;color:#fff}
-.nav.active::before{position:absolute;top:7px;bottom:7px;left:-6px;width:3px;border-radius:0 3px 3px 0;background:#2563eb;content:""}
-.nav:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: start;
+  box-sizing: border-box;
+  max-height: calc(100% - var(--shell-gap));
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 8px;
+  background: #0f172adb;
+  backdrop-filter: blur(20px);
+  border: 1px solid #ffffff70;
+  border-radius: 24px;
+  box-shadow: inset 0 1px 1px #ffffff40, 0 10px 26px #0f172a22;
+}
+.sidebar-navigation .nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: clamp(54px, 7.9dvh, 74px);
+  min-width: 76px;
+  border-radius: 17px;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sidebar-navigation .nav-icon { width: 20px; height: 20px; }
+.sidebar-navigation .nav:hover { background: #334155; color: #fff; }
+.sidebar-navigation .nav.active { background: #fff; color: #0f172a; }
+.sidebar-navigation .active .nav-icon { color: #2563eb; }
+.sidebar-navigation .nav:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+@media (max-width: 700px) {
+  .sidebar-navigation {
+    flex-direction: row;
+    max-height: none;
+    margin: 6px 0 max(8px, env(safe-area-inset-bottom));
+    scrollbar-width: none;
+    padding: 6px;
+    gap: 2px;
+  }
+  .sidebar-navigation .nav { flex: 1 0 76px; }
+}
+
+@media (min-width: 701px) {
+  .compact-nav .sidebar-navigation .nav { min-width: 46px; min-height: 46px; border-radius: 14px; }
+  .compact-nav .nav-label { display: none; }
+}
+@media (max-width: 700px) {
+  .nav-toggle { display: none; }
+}
+@media (max-width: 370px) {
+  .sidebar-brand > svg { display: none; }
+  .app-bar .sidebar-brand { font-size: 16px; }
+}

@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import Skeleton from "../components/ui/Skeleton.jsx";
+import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   CartesianGrid,
@@ -87,8 +88,10 @@ export default function Forecasting() {
     horizons.find((item) => item.days === selectedHorizon) || horizons[1];
   const forecastPoints = forecastData?.forecast || [];
   const historyPoints = forecastData?.history || [];
-  const selectedForecast = forecastPoints.slice(0, selectedHorizon);
-  const selectedHistory = historyPoints.slice(-Math.max(30, selectedHorizon));
+  const selectedForecast = useMemo(
+    () => (forecastData?.forecast || []).slice(0, selectedHorizon),
+    [forecastData, selectedHorizon],
+  );
   const projectedSales = selectedForecast.reduce(
     (sum, point) => sum + Number(point.sales || 0),
     0,
@@ -117,16 +120,15 @@ export default function Forecasting() {
   }
 
   const chartData = useMemo(() => {
-    const history = selectedHistory.map((point) => ({
+    const selectedHistory = (forecastData?.history || []).slice(-Math.max(30, selectedHorizon));
+    const history = selectedHistory.map((point, index) => ({
       date: point.date,
       label: dateLabel(point.date),
       recorded: Number(point.sales || 0),
-      forecast: null,
+      forecast: index === selectedHistory.length - 1 && selectedForecast.length
+        ? Number(point.sales || 0)
+        : null,
     }));
-    if (history.length && selectedForecast.length) {
-      history[history.length - 1].forecast =
-        history[history.length - 1].recorded;
-    }
     return [
       ...history,
       ...selectedForecast.map((point) => ({
@@ -136,7 +138,7 @@ export default function Forecasting() {
         forecast: Number(point.sales || 0),
       })),
     ];
-  }, [selectedForecast, selectedHistory]);
+  }, [forecastData, selectedHorizon, selectedForecast]);
 
   const firstForecastLabel = selectedForecast.length
     ? dateLabel(selectedForecast[0].date)
@@ -181,7 +183,7 @@ export default function Forecasting() {
         <article className="forecast-metric">
           <span>Forecasted sales</span>
           <strong key={forecastData ? projectedSales : "loading"}>
-            {forecastData ? money(projectedSales) : "—"}
+            {loading ? <Skeleton>Loading forecast</Skeleton> : forecastData ? money(projectedSales) : "—"}
           </strong>
           <small>{`Next ${activeHorizon.days} days`}</small>
           <em
@@ -198,7 +200,7 @@ export default function Forecasting() {
         </article>
         <article className="forecast-metric">
           <span>Expected growth</span>
-          <strong key={percentage(growth)}>{percentage(growth)}</strong>
+          <strong key={percentage(growth)}>{loading ? <Skeleton>Loading growth</Skeleton> : percentage(growth)}</strong>
           <small>
             {historyPoints.length >= selectedHorizon
               ? `Vs the previous ${activeHorizon.days} days`
@@ -210,7 +212,7 @@ export default function Forecasting() {
         <article className="forecast-metric">
           <span>Forecast accuracy</span>
           <strong key={forecastData?.accuracy_percentage ?? "loading"}>
-            {forecastData?.accuracy_percentage == null
+            {loading ? <Skeleton>Loading accuracy</Skeleton> : forecastData?.accuracy_percentage == null
               ? "N/A"
               : `${Number(forecastData.accuracy_percentage).toFixed(1)}%`}
           </strong>
@@ -244,7 +246,7 @@ export default function Forecasting() {
         </div>
         {loading ? (
           <div className="forecasting-chart-message" role="status">
-            Calculating forecast…
+            <Skeleton variant="chart">Calculating forecast…</Skeleton>
           </div>
         ) : error ? (
           <div
@@ -268,24 +270,24 @@ export default function Forecasting() {
               >
                 <defs>
                   <linearGradient id="forecast-recorded-fade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2864eb" stopOpacity={0.2} />
-                    <stop offset="100%" stopColor="#2864eb" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--chart-blue)" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="var(--chart-blue)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="forecast-projection-fade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0f9691" stopOpacity={0.18} />
-                    <stop offset="100%" stopColor="#0f9691" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--projection)" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="var(--projection)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#e7ebf0" vertical={false} />
+                <CartesianGrid stroke="var(--grid-line)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 9, fill: "#8a99af" }}
+                  tick={{ fontSize: 11, fill: "var(--muted)" }}
                   tickLine={false}
                   axisLine={false}
                   minTickGap={24}
                 />
                 <YAxis
-                  tick={{ fontSize: 9, fill: "#8a99af" }}
+                  tick={{ fontSize: 11, fill: "var(--muted)" }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value) => `PHP ${value}`}
@@ -295,11 +297,11 @@ export default function Forecasting() {
                 {firstForecastLabel && (
                   <ReferenceLine
                     x={firstForecastLabel}
-                    stroke="#cbd5e1"
+                    stroke="var(--grid-line)"
                     label={{
                       value: "Today",
                       position: "top",
-                      fill: "#0f766e",
+                      fill: "var(--projection)",
                       fontSize: 9,
                     }}
                   />
@@ -328,7 +330,7 @@ export default function Forecasting() {
                   type="monotone"
                   dataKey="recorded"
                   name="Recorded"
-                  stroke="#2864eb"
+                  stroke="var(--chart-blue)"
                   strokeWidth={2}
                   dot={false}
                   activeDot={{ r: 3 }}
@@ -338,7 +340,7 @@ export default function Forecasting() {
                   type="monotone"
                   dataKey="forecast"
                   name="Forecast"
-                  stroke="#0f9691"
+                  stroke="var(--projection)"
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   dot={false}
