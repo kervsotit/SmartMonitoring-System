@@ -1,0 +1,437 @@
+.layout {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background: #f3f5f7;
+}
+.layout > .app-sidebar {
+  z-index: 5;
+  display: flex;
+  flex: 0 0 218px;
+  flex-direction: column;
+  gap: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 22px 10px 12px 16px;
+  background: #0f172a;
+  color: #fff;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 29px;
+  padding: 0 0 0 0;
+  color: #fff;
+}
+.sidebar-brand strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+.sidebar-logo {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 7px;
+  background: #2563eb;
+}
+.sidebar-logo svg {
+  width: 19px;
+  height: 19px;
+  fill: #fff;
+}
+.sidebar-store {
+  margin: 10px 0 15px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+.sidebar-navigation .nav:nth-child(8) {
+  margin-top: 12px;
+  background-image: linear-gradient(#334155, #334155);
+  background-position: top;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+.layout > .app-sidebar .account-menu {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: none;
+  margin-top: auto;
+  padding: 12px 0 15px;
+  overflow: visible;
+}
+.account-avatar {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 9px;
+  font-weight: 700;
+}
+.account-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+.account-details strong {
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-details small {
+  color: #94a3b8;
+  font-size: 9px;
+}
+.logout-button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 16px;
+  cursor: pointer;
+}
+.logout-button:hover {
+  background: #1e293b;
+  color: white;
+}
+.logout-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.layout > main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+}
+@media (max-width: 640px) {
+  .layout > .app-sidebar {
+    flex-basis: 66px;
+    align-items: center;
+    padding: 14px 7px;
+  }
+  .sidebar-brand {
+    justify-content: center;
+  }
+  .sidebar-brand strong,
+  .sidebar-store,
+  .account-details,
+  .logout-button {
+    display: none;
+  }
+  .sidebar-navigation {
+    margin-top: 18px;
+    align-items: center;
+  }
+  .sidebar-navigation .nav {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    font-size: 0;
+  }
+  .sidebar-navigation .nav-label {
+    display: none;
+  }
+  .sidebar-navigation .nav::after {
+    content: none;
+  }
+  .sidebar-navigation .nav::after {
+    font-size: 10px;
+  }
+  .sidebar-navigation .nav:nth-child(1)::after {
+    content: "D";
+  }
+  .sidebar-navigation .nav:nth-child(2)::after {
+    content: "S";
+  }
+  .sidebar-navigation .nav:nth-child(3)::after {
+    content: "P";
+  }
+  .sidebar-navigation .nav:nth-child(4)::after {
+    content: "A";
+  }
+  .sidebar-navigation .nav:nth-child(5)::after {
+    content: "F";
+  }
+  .sidebar-navigation .nav:nth-child(6)::after {
+    content: "R";
+  }
+  .sidebar-navigation .nav:nth-child(7)::after {
+    content: "⚙";
+  }
+  .sidebar-navigation .nav:nth-child(7) {
+    margin-top: 10px;
+    background-image: none;
+  }
+  .layout > .app-sidebar .account-menu {
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+  .account-avatar {
+    width: 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  .layout {
+    height: 100dvh;
+    flex-direction: column;
+  }
+  .layout > main {
+    order: 0;
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+  }
+  .layout > .app-sidebar {
+    order: 1;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 62px;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 5px 0 env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #263246;
+  }
+  .sidebar-brand,
+  .sidebar-brand strong,
+  .sidebar-store,
+  .account-details,
+  .logout-button,
+  .layout > .app-sidebar .account-menu {
+    display: none;
+  }
+  .sidebar-navigation {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 3px;
+    width: 100%;
+    margin: 0;
+    padding: 0 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .sidebar-navigation::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar-navigation .nav {
+    flex: 0 0 68px;
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    font-size: 10px;
+    text-align: center;
+  }
+  .sidebar-navigation .nav-label {
+    display: block;
+    white-space: nowrap;
+  }
+  .sidebar-navigation .nav::after {
+    content: none;
+  }
+  .sidebar-navigation .nav:nth-child(7) {
+    margin-top: 0;
+    background-image: none;
+  }
+  .sidebar-navigation .nav.active::before {
+    top: 0;
+    right: 18px;
+    bottom: auto;
+    left: 18px;
+    width: auto;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+  }
+  .page-transition-cashier {
+    height: auto;
+    min-height: 100%;
+  }
+  .cashier-page {
+    min-height: 0;
+  }
+}
+
+.page-transition {
+  width: 100%;
+  min-width: 0;
+  animation: page-enter 200ms ease-out both;
+}
+
+.page-transition-cashier {
+  height: 100%;
+  min-height: 0;
+}
+
+.dashboard-stats > *,
+.dashboard-performance,
+.dashboard-middle > *,
+.dashboard-recent-section,
+.analytics-metrics > *,
+.analytics-visuals > *,
+.analytics-panel,
+.forecasting-metrics > *,
+.forecasting-chart-panel,
+.forecasting-insights > *,
+.forecasting-horizon-cards > *,
+.reports-options > *,
+.reports-preview,
+.sales-summary,
+.sales-table-wrap,
+.settings-card,
+.transaction-overview > *,
+.transaction-line-items,
+.cashier-product,
+.cashier-cart-row,
+.login-header,
+.login-page > .left-container > *,
+.login-page > .right-container > * {
+  animation: content-reveal 220ms ease-out both;
+}
+
+.dashboard-stats > :nth-child(2),
+.analytics-metrics > :nth-child(2),
+.forecasting-metrics > :nth-child(2),
+.transaction-overview > :nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.dashboard-stats > :nth-child(3),
+.analytics-metrics > :nth-child(3),
+.forecasting-metrics > :nth-child(3),
+.transaction-overview > :nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.dashboard-stats > :nth-child(4),
+.analytics-metrics > :nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.dashboard-table tbody tr,
+.sales-table tbody tr,
+.reports-table tbody tr,
+.transaction-table tbody tr,
+.analytics-category-list > *,
+.analytics-insights-list > *,
+.analytics-product-list > *,
+.cashier-products > * {
+  animation: content-reveal 220ms ease-out both;
+}
+
+.dashboard-stat > strong,
+.analytics-metric > p,
+.forecast-metric > strong,
+.recharts-responsive-container,
+.reports-chart,
+.analytics-chart,
+.forecasting-chart {
+  animation: content-reveal 220ms ease-out both;
+}
+
+.dashboard-table tbody tr:nth-child(2),
+.sales-table tbody tr:nth-child(2),
+.reports-table tbody tr:nth-child(2),
+.transaction-table tbody tr:nth-child(2),
+.analytics-category-list > :nth-child(2),
+.analytics-insights-list > :nth-child(2),
+.analytics-product-list > :nth-child(2),
+.cashier-products > :nth-child(2) {
+  animation-delay: 25ms;
+}
+
+.dashboard-table tbody tr:nth-child(3),
+.sales-table tbody tr:nth-child(3),
+.reports-table tbody tr:nth-child(3),
+.transaction-table tbody tr:nth-child(3),
+.analytics-category-list > :nth-child(3),
+.analytics-insights-list > :nth-child(3),
+.analytics-product-list > :nth-child(3),
+.cashier-products > :nth-child(3) {
+  animation-delay: 50ms;
+}
+
+.dashboard-table tbody tr:nth-child(4),
+.sales-table tbody tr:nth-child(4),
+.reports-table tbody tr:nth-child(4),
+.transaction-table tbody tr:nth-child(4),
+.analytics-category-list > :nth-child(4),
+.analytics-insights-list > :nth-child(4),
+.analytics-product-list > :nth-child(4),
+.cashier-products > :nth-child(4) {
+  animation-delay: 75ms;
+}
+
+.dashboard-table tbody tr:nth-child(5),
+.sales-table tbody tr:nth-child(5),
+.reports-table tbody tr:nth-child(5),
+.transaction-table tbody tr:nth-child(5),
+.analytics-category-list > :nth-child(5),
+.analytics-product-list > :nth-child(5),
+.cashier-products > :nth-child(5) {
+  animation-delay: 100ms;
+}
+
+@keyframes content-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .page-transition *,
+  .product-row-enter {
+    animation: none;
+  }
+}

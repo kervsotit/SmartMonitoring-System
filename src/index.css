@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+body {
+  margin: 0;
+  /* overflow-y: hidden; */
+  height: 100vh;
+}
+
+* {
+  font-family: "Inter", sans-serif;
+}
+
+.pagination-controls, .catalog-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.pagination-controls { justify-content: center; }
+.catalog-filters label { display: grid; gap: 6px; font-size: 13px; }
+.catalog-filters input, .catalog-filters select, .pagination-controls button {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #0f172a;
+}
+.pagination-controls button:disabled { opacity: .45; cursor: not-allowed; }

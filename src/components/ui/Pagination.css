@@ -1,0 +1,113 @@
+.pagination-controls.pagination-shell {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 auto;
+  padding: 4px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(30 41 59 / 7%);
+}
+
+.pagination-controls.pagination-shell > button,
+.pagination-controls.pagination-shell .pagination-pages > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.pagination-controls.pagination-shell > button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.pagination-controls.pagination-shell > button:hover:not(:disabled),
+.pagination-controls.pagination-shell .pagination-pages > button:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.pagination-controls.pagination-shell .pagination-pages > button.is-current {
+  background: #4f46e5;
+  box-shadow: 0 0 0 3px #e3e1ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pagination-controls.pagination-shell button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+.pagination-controls.pagination-shell button:disabled {
+  background: transparent;
+  color: #a8b1bf;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.pagination-controls.pagination-shell .pagination-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.pagination-controls.pagination-shell .pagination-ellipsis {
+  display: grid;
+  width: 16px;
+  place-items: center;
+  color: #64748b;
+  font-size: 17px;
+}
+
+.pagination-controls.pagination-shell .pagination-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 520px) {
+  .pagination-controls.pagination-shell {
+    min-height: 44px;
+    gap: 3px;
+    padding: 4px 7px;
+  }
+
+  .pagination-controls.pagination-shell > button,
+  .pagination-controls.pagination-shell .pagination-pages > button {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .pagination-controls.pagination-shell .pagination-pages {
+    gap: 3px;
+  }
+}

@@ -1,0 +1,6 @@
+.nav{position:relative;display:flex;align-items:center;gap:11px;min-height:36px;width:100%;padding:0 12px;border-radius:9px;color:#cbd5e1;text-decoration:none;font-size:12px;transition:background-color .16s ease,color .16s ease}
+.nav-icon{width:16px;height:16px;flex:none;stroke-width:1.8}
+.nav:hover{background:#1e293b;color:#fff}
+.nav.active{background:#1e293b;color:#fff}
+.nav.active::before{position:absolute;top:7px;bottom:7px;left:-6px;width:3px;border-radius:0 3px 3px 0;background:#2563eb;content:""}
+.nav:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
