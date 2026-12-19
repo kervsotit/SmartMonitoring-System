@@ -28,8 +28,9 @@ class ReadCache
         int $seconds = 10,
     ): mixed {
         $key = self::key($request, $namespace);
-        if (Cache::has($key)) {
-            return Cache::get($key);
+        $cached = Cache::get($key);
+        if ($cached !== null) {
+            return $cached;
         }
 
         $result = $callback();
@@ -45,13 +46,21 @@ class ReadCache
         $query = $request->query();
         ksort($query);
 
+        $user = $request->user()?->getAuthIdentifier() ?? 'guest';
+        $versionKey = $namespace === 'settings:show' ? self::VERSION_KEY.':settings:'.$user : self::VERSION_KEY;
+
         return implode(':', [
             'api-read',
-            Cache::get(self::VERSION_KEY, 'initial'),
-            $request->user()?->getAuthIdentifier() ?? 'guest',
+            Cache::get($versionKey, 'initial'),
+            $user,
             $namespace,
             hash('sha256', json_encode($query, JSON_THROW_ON_ERROR)),
         ]);
+    }
+
+    public static function invalidateSettings(Request $request): void
+    {
+        Cache::forever(self::VERSION_KEY.':settings:'.$request->user()->getAuthIdentifier(), (string) Str::uuid());
     }
 
     public static function invalidate(): void

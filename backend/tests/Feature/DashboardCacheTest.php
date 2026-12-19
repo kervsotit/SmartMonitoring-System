@@ -27,6 +27,30 @@ class DashboardCacheTest extends TestCase
         $this->actingAs(User::factory()->create(), 'sanctum');
     }
 
+    public function test_late_dashboard_results_cannot_restore_pre_commit_totals(): void
+    {
+        $key = DashboardCache::key('summary', 30, now()->toDateString());
+        DashboardCache::invalidate();
+        Cache::put($key, ['total_orders' => 123], 60);
+
+        $this->getJson('/api/dashboard/summary')->assertOk()->assertJsonPath('data.total_orders', 0);
+    }
+
+    public function test_generating_reports_replaces_cached_results(): void
+    {
+        $sale = $this->makeSale(Product::factory()->create());
+        foreach (['sales-performance', 'top-products'] as $endpoint) {
+            $url = "/api/dashboard/{$endpoint}";
+            $first = $this->getJson($url)->assertOk()->json();
+            $sale->increment('total', 20);
+            $sale->items()->increment('line_total', 20);
+            $this->getJson($url)->assertExactJson($first);
+            $fresh = $this->getJson($url, ['Cache-Control' => 'no-cache'])->assertOk()->json();
+            $this->assertNotSame($first, $fresh);
+            $this->getJson($url)->assertExactJson($fresh);
+        }
+    }
+
     public static function endpoints(): array
     {
         return [

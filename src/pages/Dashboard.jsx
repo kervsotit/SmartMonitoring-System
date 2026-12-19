@@ -38,32 +38,21 @@ const fullDate = (value) =>
       })
     : "—";
 
-export function StockAlerts() {
-  const [alerts, setAlerts] = useState(undefined);
-  const [failed, setFailed] = useState(false);
-  const [revision, setRevision] = useState(0);
+const loadAlerts = (_, signal) => getStockAlerts(signal);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getStockAlerts(controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setAlerts(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [revision]);
+export function StockAlerts() {
+  const [revision, setRevision] = useState(1);
+  const result = useDashboardSection(loadAlerts, revision);
+  const alerts = result?.data;
 
   if (alerts === null || alerts?.summary.total === 0) return null;
 
   return (
     <section className="dashboard-panel stock-alerts" aria-label="Stock alerts">
-      {failed ? (
+      {result?.error ? (
         <>
           <p role="alert">Stock alerts could not be loaded.</p>
           <button type="button" onClick={() => {
-            setFailed(false);
             setRevision((value) => value + 1);
           }}>Retry</button>
         </>
@@ -92,64 +81,62 @@ export function StockAlerts() {
   );
 }
 
+// Keep the current section visible while rechecking it after a tab switch.
+function useDashboardSection(fetchSection, period) {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    if (period == null) return;
+    const controller = new AbortController();
+    let loading = false;
+    let lastRead = -Infinity;
+    async function load() {
+      if (loading || Date.now() - lastRead < 10_000) return;
+      loading = true;
+      try {
+        const data = await fetchSection(period, controller.signal);
+        if (!controller.signal.aborted) {
+          lastRead = Date.now();
+          setResult({ period, data });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setResult({ period, error: error.message || "Unable to load dashboard data." });
+      } finally {
+        loading = false;
+      }
+    }
+    load();
+    window.addEventListener("focus", load);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", load);
+    };
+  }, [fetchSection, period]);
+
+  return result?.period === period ? result : null;
+}
+
+const loadRecent = (_, signal) => getRecentSales(signal);
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [period, setPeriod] = useState("30d");
-  const [summary, setSummary] = useState(null);
-  const [trend, setTrend] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [recent, setRecent] = useState([]);
-  const [forecast, setForecast] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [loaded, setLoaded] = useState({});
+  const summaryResult = useDashboardSection(getDashboardSummary, period);
+  const trendResult = useDashboardSection(getSalesPerformance, period);
+  const productsResult = useDashboardSection(getProductPerformance, period);
+  const recentResult = useDashboardSection(loadRecent, "recent");
+  const forecastResult = useDashboardSection(getDartsForecast, recentResult ? 30 : null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const load = async (key, request, select) => {
-      try {
-        const result = await request;
-        if (!controller.signal.aborted) select(result);
-      } catch (error) {
-        if (!controller.signal.aborted)
-          setErrors((current) => ({
-            ...current,
-            [key]: error.message || `Unable to load ${key}.`,
-          }));
-      } finally {
-        if (!controller.signal.aborted)
-          setLoaded((current) => ({ ...current, [key]: true }));
-      }
-    };
-    setErrors({});
-    setLoaded({});
-    setSummary(null);
-    setTrend([]);
-    setProducts([]);
-    const primaryData = [
-      load("summary", getDashboardSummary(period, controller.signal), setSummary),
-      load("trend", getSalesPerformance(period, controller.signal), (data) => {
-        const previous = data.previous_period || [];
-        setTrend(
-          (data.current_period || []).map((point, index) => ({
-            date: point.date,
-            label: shortDate(point.date),
-            current: Number(point.revenue || 0),
-            previous: Number(previous[index]?.revenue || 0),
-          })),
-        );
-      }),
-      load("products", getProductPerformance(period, controller.signal), (data) =>
-        setProducts(data.products || []),
-      ),
-      load("recent", getRecentSales(controller.signal), (data) => setRecent(data || [])),
-    ];
-    void Promise.all(primaryData).then(() => {
-      if (!controller.signal.aborted) {
-        load("forecast", getDartsForecast(30, controller.signal), setForecast);
-      }
-    });
-    return () => controller.abort();
-  }, [period]);
+  const summary = summaryResult?.data;
+  const products = productsResult?.data?.products || [];
+  const recent = recentResult?.data || [];
+  const forecast = forecastResult?.data;
+  const trend = (trendResult?.data?.current_period || []).map((point, index) => ({
+    date: point.date,
+    label: shortDate(point.date),
+    current: Number(point.revenue || 0),
+    previous: Number(trendResult.data.previous_period?.[index]?.revenue || 0),
+  }));
 
   const change = trend.length
     ? trend.reduce((sum, point) => sum + point.current, 0)
@@ -162,7 +149,7 @@ export default function Dashboard() {
     year: "numeric",
   });
   const periodLabel = periods.find((item) => item.value === period)?.label;
-  const hasForecast = loaded.forecast && !errors.forecast && forecast?.forecasted_sales != null;
+  const hasForecast = forecastResult && !forecastResult?.error && forecast?.forecasted_sales != null;
   const showGrowth = hasForecast && forecast.growth_percentage != null;
   const stats = [
     {
@@ -224,9 +211,9 @@ export default function Dashboard() {
           {stats.map((stat) => (
             <article className="dashboard-stat" key={stat.label}>
               <h2>{stat.label}<stat.Icon size={17} aria-hidden="true" /></h2>
-              <strong key={loaded.summary ? stat.value : "loading"}>
-                {loaded.summary
-                  ? errors.summary
+              <strong key={summaryResult ? stat.value : "loading"}>
+                {summaryResult
+                  ? summaryResult?.error
                     ? "Unavailable"
                     : stat.value
                   : <Skeleton>Loading...</Skeleton>}
@@ -243,16 +230,16 @@ export default function Dashboard() {
             </article>
           ))}
         </section>
-        {errors.summary && (
+        {summaryResult?.error && (
           <p className="dashboard-error" role="alert">
-            {errors.summary}
+            {summaryResult?.error}
           </p>
         )}
         <section className="dashboard-panel dashboard-forecast">
           <div>
             <h2>Forecasted sales</h2>
             <strong>
-              {!loaded.forecast ? <Skeleton>Loading...</Skeleton> : hasForecast ? money(forecast.forecasted_sales) : "Unavailable"}
+              {!forecastResult ? <Skeleton>Loading...</Skeleton> : hasForecast ? money(forecast.forecasted_sales) : "Unavailable"}
             </strong>
             {showGrowth && (
               <b
@@ -280,8 +267,8 @@ export default function Dashboard() {
                 : ""}
             </p>
           )}
-          {errors.forecast && (
-            <p className="dashboard-error">{errors.forecast}</p>
+          {forecastResult?.error && (
+            <p className="dashboard-error">{forecastResult?.error}</p>
           )}
           <Link to="/admin/forecasting" className="dashboard-forecast-link">
             Open forecasting <span aria-hidden="true">&rarr;</span>
@@ -308,11 +295,11 @@ export default function Dashboard() {
             Previous period
           </span>
         </div>
-        {errors.trend ? (
-          <p className="dashboard-empty">{errors.trend}</p>
-        ) : loaded.trend && !trend.length ? (
+        {trendResult?.error ? (
+          <p className="dashboard-empty">{trendResult?.error}</p>
+        ) : trendResult && !trend.length ? (
           <p className="dashboard-empty">No sales for this period.</p>
-        ) : loaded.trend ? (
+        ) : trendResult ? (
           <Suspense fallback={<p className="dashboard-empty"><Skeleton variant="chart">Loading chart...</Skeleton></p>}>
             <DashboardChart data={trend} />
           </Suspense>
@@ -337,13 +324,13 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {errors.products ? (
+              {productsResult?.error ? (
                 <tr>
                   <td colSpan={4} className="dashboard-empty">
-                    {errors.products}
+                    {productsResult?.error}
                   </td>
                 </tr>
-              ) : !loaded.products ? (
+              ) : !productsResult ? (
                 <tr>
                   <td colSpan={4} className="dashboard-empty">
                     <Skeleton variant="rows">Loading products…</Skeleton>
@@ -390,13 +377,13 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {errors.recent ? (
+              {recentResult?.error ? (
                 <tr>
                   <td colSpan={6} className="dashboard-empty">
-                    {errors.recent}
+                    {recentResult?.error}
                   </td>
                 </tr>
-              ) : !loaded.recent ? (
+              ) : !recentResult ? (
                 <tr>
                   <td colSpan={6} className="dashboard-empty">
                     <Skeleton variant="rows">Loading transactions…</Skeleton>

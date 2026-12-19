@@ -140,7 +140,7 @@ class SettingsController extends Controller
             );
         });
 
-        ReadCache::invalidate();
+        ReadCache::invalidateSettings($request);
 
         return response()->json([
             'data' => $this->settingsFor($request),

@@ -73,7 +73,7 @@ class DashboardController extends Controller
         $days = $this->periodDays($request);
         $today = now()->startOfDay();
 
-        $data = Cache::remember(DashboardCache::key('sales-performance', $days, $today->toDateString()), 60, function () use ($days, $today): array {
+        $data = DashboardCache::report($request, DashboardCache::key('sales-performance', $days, $today->toDateString()), function () use ($days, $today): array {
             $currentStart = $today->copy()->subDays($days - 1);
             $currentEnd = $today->copy()->endOfDay();
 
@@ -187,7 +187,7 @@ class DashboardController extends Controller
         $days = $this->periodDays($request);
         $today = now()->startOfDay();
 
-        $data = Cache::remember(DashboardCache::key('top-products', $days, $today->toDateString()), 60, function () use ($days, $today): array {
+        $data = DashboardCache::report($request, DashboardCache::key('top-products', $days, $today->toDateString()), function () use ($days, $today): array {
             $start = $today->copy()->subDays($days - 1);
             $end = $today->copy()->endOfDay();
 

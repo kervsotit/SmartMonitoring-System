@@ -1,8 +1,8 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, waitFor, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
-import { StockAlerts } from "./Dashboard.jsx";
+import Dashboard, { StockAlerts } from "./Dashboard.jsx";
 import Products from "./Products.jsx";
 import { setAuthSession } from "../services/auth.js";
 import { loginData, jsonResponse } from "../test/authFixtures.js";
@@ -79,4 +79,33 @@ it("distinguishes missing history, depleted stock and adequate coverage", async 
   expect(empty.getByText("Not enough history")).toBeVisible();
   expect(empty.getAllByText("Out of stock").length).toBeGreaterThan(0);
   expect(screen.getByText("Covered")).toBeVisible();
+});
+
+it("keeps period-independent sections and rechecks the dashboard on refocus", async () => {
+  const user = userEvent.setup();
+  const clock = vi.spyOn(Date, "now");
+  fetch.mockImplementation(async (url) => {
+    if (url.endsWith("settings"))
+      return jsonResponse({ data: { notifications: { low_stock_alerts: false } } });
+    if (url.includes("recent-sales")) return jsonResponse({ data: [] });
+    if (url.includes("summary")) return jsonResponse({ data: { total_orders: 42 } });
+    return jsonResponse({ data: {} });
+  });
+  render(<MemoryRouter><Dashboard /></MemoryRouter>);
+  const count = (path) => fetch.mock.calls.filter(([url]) => url.includes(path)).length;
+  await screen.findByText("42");
+  await waitFor(() => expect(count("darts-forecast")).toBe(1));
+  const now = Date.now();
+  clock.mockReturnValue(now + 11_000);
+  await user.click(screen.getByRole("button", { name: "Last 7 days" }));
+  await screen.findByText("42");
+  expect(count("summary")).toBe(2);
+  expect(count("recent-sales")).toBe(1);
+  expect(count("darts-forecast")).toBe(1);
+  clock.mockReturnValue(now + 22_000);
+  await act(async () => window.dispatchEvent(new Event("focus")));
+  expect(count("summary")).toBe(3);
+  expect(count("recent-sales")).toBe(2);
+  expect(count("darts-forecast")).toBe(2);
+  clock.mockRestore();
 });

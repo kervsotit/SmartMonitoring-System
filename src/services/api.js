@@ -9,15 +9,46 @@ const API_BASE_URL = /\/api$/i.test(configuredApiBaseUrl)
   : `${configuredApiBaseUrl}/api`;
 const RESPONSE_CACHE_TTL = 10_000;
 const responseCache = new Map();
-let responseCacheGeneration = 0;
+const pendingReads = new Map();
 
-function clearResponseCache() {
-  responseCacheGeneration += 1;
-  responseCache.clear();
+function invalidate(resources) {
+  for (const cache of [responseCache, pendingReads]) {
+    for (const [key, entry] of cache) {
+      if (!resources || resources.includes(entry.resource)) cache.delete(key);
+    }
+  }
 }
 
-// Invalidate cached responses and pending cache writes on session changes.
-subscribeToAuth(clearResponseCache);
+subscribeToAuth(() => invalidate());
+
+function affectedResources(path) {
+  const resource = path.split("/")[0];
+  if (resource === "settings") return ["settings", "user"];
+  if (resource === "suppliers") return ["suppliers"];
+  if (resource === "purchase-orders") {
+    return path.endsWith("/receipts")
+      ? ["purchase-orders", "products", "sales", "dashboard"]
+      : ["purchase-orders"];
+  }
+  if (resource === "products" || resource === "sales")
+    return ["products", "sales", "dashboard"];
+  // Unknown mutations may affect any resource.
+  return undefined;
+}
+
+function subscribeToRead(entry, signal) {
+  entry.consumers++;
+  return new Promise((resolve, reject) => {
+    function cancel() {
+      if (--entry.consumers === 0) entry.controller.abort();
+      reject(new DOMException("The request was aborted.", "AbortError"));
+    }
+    signal?.addEventListener("abort", cancel, { once: true });
+    entry.promise.then(resolve, reject).finally(() => {
+      signal?.removeEventListener("abort", cancel);
+    });
+  });
+}
 
 export class ApiError extends Error {
   constructor(message, status = 0, errors = {}, retryAfter = null) {
@@ -37,7 +68,6 @@ export async function apiRequest(path, options = {}) {
     fresh = false,
     ...requestOptions
   } = options;
-  
 
   const cleanPath = path.replace(/^\/+/, "");
   const method = (requestOptions.method || "GET").toUpperCase();
@@ -49,29 +79,60 @@ export async function apiRequest(path, options = {}) {
   }
   const requestUrl = `${API_BASE_URL}/${cleanPath}`;
 
-  const cacheKey = method === "GET"
-    ? `${requestToken}:${requestUrl}:${unwrapData}`
-    : null;
-  if (cacheKey) {
-    const cached = responseCache.get(cacheKey);
-    if (!fresh && cached && cached.expiresAt > Date.now()) {
-      return cached.result;
+  const send = (signal) => sendRequest({
+    requestUrl, cleanPath, requestOptions, requestToken, authenticated,
+    invalidateSession, unwrapData, signal, fresh,
+  });
+  const { signal } = requestOptions;
+  if (method !== "GET") {
+    const affected = affectedResources(cleanPath);
+    invalidate(affected);
+    try {
+      return await send(signal);
+    } finally {
+      // Reads started during a write can still reflect the previous state.
+      if (requestToken === getAuthToken()) invalidate(affected);
     }
-    responseCache.delete(cacheKey);
-  } else {
-    clearResponseCache();
   }
-  const cacheGeneration = responseCacheGeneration;
+
+  const key = JSON.stringify([requestToken, requestUrl, unwrapData, invalidateSession]);
+  const cached = responseCache.get(key);
+  if (!fresh && cached?.expiresAt > Date.now()) return cached.result;
+  responseCache.delete(key);
+  const pending = pendingReads.get(key);
+  if (pending && !pending.controller.signal.aborted && (!fresh || pending.fresh))
+    return subscribeToRead(pending, signal);
+
+  const resource = cleanPath.split(/[/?]/)[0];
+  const entry = { resource, fresh, consumers: 0, controller: new AbortController() };
+  pendingReads.set(key, entry);
+  entry.promise = send(entry.controller.signal).then((result) => {
+    // An invalidation or a newer refresh detaches this request from the cache.
+    if (pendingReads.get(key) === entry && !entry.controller.signal.aborted) {
+      if (responseCache.size >= 100)
+        responseCache.delete(responseCache.keys().next().value);
+      responseCache.set(key, { resource, result, expiresAt: Date.now() + RESPONSE_CACHE_TTL });
+    }
+    return result;
+  }).finally(() => {
+    if (pendingReads.get(key) === entry) pendingReads.delete(key);
+  });
+  return subscribeToRead(entry, signal);
+}
+
+async function sendRequest({
+  requestUrl, cleanPath, requestOptions, requestToken, authenticated,
+  invalidateSession, unwrapData, signal: callerSignal, fresh,
+}) {
   const headers = new Headers(requestOptions.headers);
+  if (fresh) headers.set("Cache-Control", "no-cache");
   headers.set("Accept", "application/json");
   if (requestOptions.body && !(requestOptions.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   if (requestToken) headers.set("Authorization", `Bearer ${requestToken}`);
   let response;
   const timeoutSignal = AbortSignal.timeout(60000);
-  const signal = requestOptions.signal
-    ? AbortSignal.any([requestOptions.signal, timeoutSignal])
-    : timeoutSignal;
+  const signal = callerSignal ? AbortSignal.any([callerSignal, timeoutSignal]) : timeoutSignal;
 
   try {
     response = await fetch(requestUrl, {
@@ -81,7 +142,7 @@ export async function apiRequest(path, options = {}) {
       signal,
     });
   } catch (error) {
-    if (requestOptions.signal?.aborted && !timeoutSignal.aborted) throw error;
+    if (callerSignal?.aborted && !timeoutSignal.aborted) throw error;
     if (timeoutSignal.aborted || error.name === "TimeoutError") {
       throw new ApiError(`Request to ${cleanPath} timed out after 60 seconds.`);
     }
@@ -116,17 +177,7 @@ export async function apiRequest(path, options = {}) {
       "The server returned an invalid response. Please try again.",
       response.status,
     );
-  const output = unwrapData ? (result?.data ?? result) : result;
-  if (cacheKey && cacheGeneration === responseCacheGeneration) {
-    if (responseCache.size >= 100) {
-      responseCache.delete(responseCache.keys().next().value);
-    }
-    responseCache.set(cacheKey, {
-      result: output,
-      expiresAt: Date.now() + RESPONSE_CACHE_TTL,
-    });
-  }
-  return output;
+  return unwrapData ? (result?.data ?? result) : result;
 }
 
 export async function login(email, password) {
@@ -171,10 +222,10 @@ export async function gotProducts() {
 export function getDashboardSummary(period = "30d", signal) {
   return apiRequest(`dashboard/summary?${new URLSearchParams({ period })}`, { signal });
 }
-export function getSalesPerformance(period = "30d", signal) {
+export function getSalesPerformance(period = "30d", signal, fresh = false) {
   return apiRequest(
     `dashboard/sales-performance?${new URLSearchParams({ period })}`,
-    { signal },
+    { signal, fresh },
   );
 }
 
@@ -184,10 +235,10 @@ export function getSalesByCategory(period = "30d", signal) {
     { signal },
   );
 }
-export function getTopProducts(period = "30d", signal) {
+export function getTopProducts(period = "30d", signal, fresh = false) {
   return apiRequest(
     `dashboard/top-products?${new URLSearchParams({ period })}`,
-    { signal },
+    { signal, fresh },
   );
 }
 export function getProductPerformance(period = "30d", signal) {
@@ -204,10 +255,10 @@ export async function getForecast() {
   return apiRequest("dashboard/forecast");
 }
 export async function getRecentSales(signal) {
-  return apiRequest("dashboard/recent-sales", { signal });
+  return apiRequest("dashboard/recent-sales?limit=6", { signal });
 }
 export function readPurchasing(path, signal, list = false) {
-  return apiRequest(path, { signal, fresh: true, unwrapData: !list });
+  return apiRequest(path, { signal, fresh: !list, unwrapData: !list });
 }
 
 export function savePurchasing(path, data, method = "POST") {

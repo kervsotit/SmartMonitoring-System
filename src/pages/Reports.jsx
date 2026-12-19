@@ -1,5 +1,5 @@
 ﻿import Skeleton from "../components/ui/Skeleton.jsx";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
   Bar,
@@ -59,6 +59,7 @@ export default function Reports() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const forceRefresh = useRef(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const period = selectedReport === "Weekly sales" ? "7d" : "30d";
   const isProductReport = selectedReport === "Product performance";
@@ -67,15 +68,17 @@ export default function Reports() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const fresh = forceRefresh.current;
+    forceRefresh.current = false;
     async function loadReport() {
       setLoading(true);
       setError("");
       try {
         if (isProductReport) {
-          const result = await getTopProducts("30d", controller.signal);
+          const result = await getTopProducts("30d", controller.signal, fresh);
           if (!controller.signal.aborted) setProducts(result.products || []);
         } else {
-          const result = await getSalesPerformance(period, controller.signal);
+          const result = await getSalesPerformance(period, controller.signal, fresh);
           if (!controller.signal.aborted) {
             setSalesData({
               current: result.current_period || [],
@@ -205,7 +208,10 @@ export default function Reports() {
         <button
           className="reports-generate"
           type="button"
-          onClick={() => setRefreshKey((value) => value + 1)}
+          onClick={() => {
+            forceRefresh.current = true;
+            setRefreshKey((value) => value + 1);
+          }}
           disabled={loading}
         >
           {loading ? "Generating..." : "Generate"}

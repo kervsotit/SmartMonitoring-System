@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, getCurrentUser, getProducts, gotProducts, login, logout } from './api.js';
+import { createSale, getSettings, readPurchasing, getSalesPerformance, apiRequest, getCurrentUser, getProducts, gotProducts, login, logout } from './api.js';
 import { clearAuthSession, getAuthSession, getAuthToken, setAuthSession } from './auth.js';
 import { jsonResponse, loginData } from '../test/authFixtures.js';
 
@@ -29,10 +29,15 @@ it('preserves pagination metadata, filters, cancellation and numeric page compat
   expect(await getProducts({ page: 2, limit: 25, search: 'Tea & coffee', category: '', is_active: false }, controller.signal)).toEqual(payload);
   const query = new URL(fetch.mock.calls[0][0], 'https://example.test').searchParams;
   expect(Object.fromEntries(query)).toEqual({ page: '2', limit: '25', search: 'Tea & coffee', is_active: '0' });
+  const waiting = Promise.withResolvers();
+  fetch.mockReturnValueOnce(waiting.promise);
+  const pending = getProducts(3, controller.signal);
   controller.abort();
-  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+  waiting.resolve(jsonResponse(payload));
   await getProducts(2);
-  expect(fetch.mock.calls[1][0]).toBe('/api/products?page=2');
+  expect(fetch.mock.calls[2][0]).toBe('/api/products?page=2');
 });
 
 describe('bearer authentication requests', () => {
@@ -189,4 +194,55 @@ describe('logout', () => {
     await pending;
     expect(getAuthToken()).toBe('2|new-secret');
   });
+});
+
+it('shares pending reads while allowing each consumer to cancel independently', async () => {
+  setAuthSession(loginData());
+  const controller = new AbortController();
+  const request = Promise.withResolvers();
+  fetch.mockReturnValueOnce(request.promise);
+  const first = getProducts(1, controller.signal);
+  const second = getProducts(1);
+  controller.abort();
+  request.resolve(jsonResponse({ data: [1] }));
+  await expect(first).rejects.toMatchObject({ name: 'AbortError' });
+  expect(await second).toEqual({ data: [1] });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][1].signal.aborted).toBe(false);
+});
+
+it('invalidates reads overlapping a sale without evicting settings', async () => {
+  setAuthSession(loginData());
+  const sale = Promise.withResolvers();
+  fetch.mockResolvedValueOnce(jsonResponse({ data: { theme: 'light' } }))
+    .mockReturnValueOnce(sale.promise)
+    .mockResolvedValueOnce(jsonResponse({ data: ['old'] }))
+    .mockResolvedValueOnce(jsonResponse({ data: ['new'] }));
+  await getSettings();
+  const saving = createSale({});
+  await getProducts();
+  sale.resolve(jsonResponse({ data: { id: 1 } }));
+  await saving;
+  expect(await getProducts()).toEqual({ data: ['new'] });
+  expect(await getSettings()).toEqual({ theme: 'light' });
+  expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it('reuses purchasing lists but always retrieves current order details', async () => {
+  setAuthSession(loginData());
+  fetch.mockImplementation(async () => jsonResponse({ data: [] }));
+  for (let i = 0; i < 2; i++) {
+    await readPurchasing('purchase-orders?page=1', undefined, true);
+    await readPurchasing('purchase-orders/1');
+  }
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('requests a fresh report when explicitly generated', async () => {
+  setAuthSession(loginData());
+  fetch.mockImplementation(async () => jsonResponse({ data: [] }));
+  await getSalesPerformance();
+  await getSalesPerformance('30d', undefined, true);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][1].headers.get('Cache-Control')).toBe('no-cache');
 });
