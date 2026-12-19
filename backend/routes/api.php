@@ -4,8 +4,10 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ForecastController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [
@@ -14,6 +16,11 @@ Route::post('/login', [
 ])->middleware('throttle:5,1');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('suppliers', SupplierController::class)->only(['index', 'store', 'update']);
+    Route::apiResource('purchase-orders', PurchaseOrderController::class)->only(['index', 'store', 'show', 'update']);
+    Route::post('purchase-orders/{purchaseOrder}/place', [PurchaseOrderController::class, 'place']);
+    Route::post('purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel']);
+    Route::post('purchase-orders/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive']);
     Route::post('/logout', [
         AuthController::class,
         'logout',

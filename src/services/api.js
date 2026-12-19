@@ -34,6 +34,7 @@ export async function apiRequest(path, options = {}) {
     authenticated = true,
     invalidateSession = true,
     unwrapData = true,
+    fresh = false,
     ...requestOptions
   } = options;
   
@@ -53,7 +54,7 @@ export async function apiRequest(path, options = {}) {
     : null;
   if (cacheKey) {
     const cached = responseCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) {
+    if (!fresh && cached && cached.expiresAt > Date.now()) {
       return cached.result;
     }
     responseCache.delete(cacheKey);
@@ -205,6 +206,14 @@ export async function getForecast() {
 export async function getRecentSales(signal) {
   return apiRequest("dashboard/recent-sales", { signal });
 }
+export function readPurchasing(path, signal, list = false) {
+  return apiRequest(path, { signal, fresh: true, unwrapData: !list });
+}
+
+export function savePurchasing(path, data, method = "POST") {
+  return apiRequest(path, { method, body: JSON.stringify(data) });
+}
+
 export function getProducts(filters = 1, signal) {
   const params = new URLSearchParams();
   const values = typeof filters === "number" ? { page: filters } : filters;

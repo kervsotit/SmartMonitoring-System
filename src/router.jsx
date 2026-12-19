@@ -18,6 +18,7 @@ const routes = [
         },
         { path: "sales", lazy: async () => ({ Component: (await import("./pages/Sales.jsx")).default }) },
         { path: "products", lazy: async () => ({ Component: (await import("./pages/Products.jsx")).default }) },
+        { path: "purchasing", lazy: async () => ({ Component: (await import("./pages/Purchasing.jsx")).default }) },
         { path: "cashier", lazy: async () => ({ Component: (await import("./pages/Cashier.jsx")).default }) },
         { path: "analytics", lazy: async () => ({ Component: (await import("./pages/Analytics.jsx")).default }) },
         { path: "forecasting", lazy: async () => ({ Component: (await import("./pages/Forecasting.jsx")).default }) },

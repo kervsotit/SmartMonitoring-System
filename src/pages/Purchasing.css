@@ -1,0 +1,86 @@
+.purchasing {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--panel-gap);
+}
+.purchasing > header, .purchasing > section, .purchasing > form {
+  background: var(--glass);
+  border: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  border-radius: 20px;
+  padding: var(--panel-space);
+}
+.purchasing :is(header, header nav, .po-actions, .po-row, .po-picker) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.purchasing header, .purchasing .po-row { justify-content: space-between; }
+.purchasing :is(h1,h2,h3,p) { margin: 0; }
+.purchasing h1 { font-size: clamp(22px, 2vw, 30px); }
+.purchasing h2 { font-size: 18px; }
+.purchasing h3 { font-size: 15px; }
+.purchasing :is(section, form) { display: grid; gap: 14px; min-width: 0; }
+.purchasing form { background: var(--wash); border-radius: 14px; padding: 14px; }
+.purchasing .po-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.purchasing .po-row > div:first-child { flex: 1 1 160px; }
+.purchasing small { display: block; color: var(--muted); font-size: 13px; }
+.purchasing label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.purchasing .po-fields { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(215px,100%),1fr)); }
+.purchasing :is(input, select, textarea, button, a) {
+  max-width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 12px;
+  min-height: 40px;
+}
+.purchasing textarea { resize: vertical; }
+.purchasing .po-row input[type=number] { width: 130px; }
+.purchasing :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.purchasing a.po-order {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  color: var(--ink);
+  font-weight: 400;
+  padding: 14px;
+}
+.purchasing .po-order > strong { justify-self: end; }
+.purchasing :is(button,a):hover { border-color: var(--link); }
+.purchasing :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.purchasing :is(.po-primary, [aria-current=page]) { color: white; background: #174ab6; border-color: transparent; }
+.purchasing button:disabled { opacity: .55; cursor: default; }
+.purchasing .po-actions { align-items: end; }
+.purchasing .po-picker input, .purchasing .po-picker nav { flex-basis: 100%; }
+.purchasing .po-picker button { font-size: 13px; }
+.purchasing .po-badge { background: var(--soft); border-radius: 16px; padding: 5px 10px; justify-self: start; font-size: 13px; }
+.purchasing .po-badge.partial, .purchasing .po-badge.placed { color: var(--warning); background: var(--warning-bg); }
+.purchasing .po-badge.received { color: var(--positive); background: var(--positive-bg); }
+.purchasing [role=alert] { color: var(--danger); background: var(--danger-bg); padding: 10px; }
+.purchasing [role=status] { color: var(--link); }
+@media (max-width: 760px) {
+  .purchasing a.po-order { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .purchasing .po-row > div:first-child { flex-basis: 100%; }
+  .purchasing :is(input, select, textarea) { font-size: 16px; }
+  .purchasing .po-row input[type=number] { width: 112px; }
+  .purchasing form { padding: 10px; }
+  .purchasing :is(button,a) { padding-inline: 9px; }
+}

@@ -10,6 +10,7 @@ const ROUTES = [
     { name: "Dashboard", route: "/admin" },
     { name: "Sales", route: "/admin/sales" },
     { name: "Products", route: "/admin/products" },
+    { name: "Purchasing", route: "/admin/purchasing" },
     { name: "Cashier", route: "/admin/cashier" },
     { name: "Analytics", route: "/admin/analytics" },
     { name: "Forecasting", route: "/admin/forecasting" },

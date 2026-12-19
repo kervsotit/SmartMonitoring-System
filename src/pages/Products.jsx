@@ -50,6 +50,9 @@ function StockPlan({ item }) {
             {plan.suggested_units.toLocaleString("en-PH")} {plan.suggested_units === 1 ? "unit" : "units"}
           </strong>
         ) : "Covered"}
+        {plan?.suggested_units > 0 && (
+          <small><Link to="/admin/purchasing?view=new" state={{ product: item, quantity: plan.suggested_units }}>Start draft</Link></small>
+        )}
       </td>
     </tr>
   );
